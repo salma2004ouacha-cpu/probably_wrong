@@ -3,7 +3,7 @@
 **Où la voie secoue-t-elle le moteur de traction ?** Deux méthodes comparées au tronçon de 20 m : une
 étude statistique et un jumeau numérique IA (gradient boosting d'arbres de décision, scikit-learn).
 
-Dépôt privé. Les données Alstom ne sont pas dans le dépôt (`data/`, ignoré par git) : elles sont montées
+Les données Alstom ne sont pas dans le dépôt (`data/`, ignoré par git) : elles sont montées
 en lecture seule au moment de l'exécution.
 
 ## Démarche
