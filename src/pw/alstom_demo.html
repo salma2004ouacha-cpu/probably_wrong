@@ -6,74 +6,111 @@
 <title>Rejouer la nuit — Probably Wrong</title>
 <style>
 /*__STYLE__*/
+/* One light theme whatever the system setting, as in the jury deck. */
+:root, :root:not([data-theme="light"]){ color-scheme:light;
+  --plane:#f6f7f9; --surface:#ffffff; --ink:#111111; --ink2:#4a5058; --grid:#e1e4e8; --axis:#9aa1a9;
+  --blue:#1f5fa8; --blue-dark:#123a6b; --blue-soft:#a9c3e2; --crit:#c2281f; --warn:#d1811f;
+  --good:#1e7a34; --good-ink:#1e7a34; --accent-bg:#eef2f7; --crit-bg:#fbeceb; }
 html{scroll-snap-type:none}
 body{overflow-x:hidden}
-.app{max-width:1600px; margin:0 auto; padding:14px 22px 10px; display:flex; flex-direction:column; gap:10px; min-height:100vh}
-.top{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
-.top h1{font-size:24px; margin:0; letter-spacing:-.01em}
-.top .brand{font-size:11px; color:var(--ink2); letter-spacing:.12em; text-transform:uppercase}
-.ctl{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink2)}
-.ctl select{font:inherit; font-size:13px; padding:5px 8px; border-radius:8px; border:1px solid var(--axis); background:var(--surface); color:var(--ink); max-width:290px}
-.play{font:inherit; font-size:15px; font-weight:700; padding:7px 18px; border-radius:999px; border:0; background:var(--blue); color:#fff; cursor:pointer; min-width:118px}
-.play:focus-visible,.btns button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue-soft); outline-offset:2px}
+.app{max-width:1640px; margin:0 auto; padding:10px 22px 8px; display:flex; flex-direction:column; gap:8px; min-height:100vh}
+.top{display:flex; align-items:flex-start; justify-content:space-between; gap:24px}
+.top h1{font-size:24px; margin:0 0 2px; letter-spacing:-.01em}
+.top .sub{margin:0; font-size:13.5px; line-height:1.45; color:var(--ink2); max-width:860px}
+.ctls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; padding-top:4px}
+.ctls label{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink2); font-weight:600}
+.ctls select{font:inherit; font-size:13px; padding:6px 8px; border-radius:4px; border:1px solid var(--axis); background:var(--surface); color:var(--ink); max-width:300px}
+.play{font:inherit; font-size:15px; font-weight:700; padding:8px 20px; border-radius:4px; border:0; background:var(--blue-dark); color:#fff; cursor:pointer; min-width:122px}
+.play:focus-visible,.btns button:focus-visible,select:focus-visible,input:focus-visible,.zbtns button:focus-visible{outline:3px solid var(--blue-soft); outline-offset:2px}
+/* the four steps of the reasoning, live */
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; position:relative}
+.st{background:var(--surface); border:1px solid #cfd4da; border-radius:4px; padding:7px 12px 6px 46px; position:relative}
+.st .n{position:absolute; left:12px; top:10px; width:24px; height:24px; border-radius:50%; background:var(--blue-dark); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center}
+.st .h{font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--blue-dark)}
+.st .w{font-size:12px; line-height:1.3; color:var(--ink2); margin-top:1px; min-height:31px}
+.st .v{font-size:23px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15; margin-top:3px}
+.st .v small{font-size:13px; font-weight:600; color:var(--ink2); margin-left:4px; letter-spacing:0}
+.st .s{font-size:12px; color:var(--ink2); min-height:16px}
+.st:not(:last-child)::after{content:"›"; position:absolute; right:-10px; top:50%; transform:translateY(-50%); font-size:22px; color:var(--axis); z-index:1}
+.st.hot{background:var(--crit-bg); border-color:var(--crit)} .st.hot .v{color:var(--crit)}
+.st.zone{background:var(--crit); border-color:var(--crit)} .st.zone .h,.st.zone .w,.st.zone .v,.st.zone .s,.st.zone .v small{color:#fff} .st.zone .n{background:#fff; color:var(--crit)}
+.st.watch{background:#fdf5ea; border-color:var(--warn)} .st.watch .v{color:#9a5a0c}
 .grid{display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:14px; flex:1; min-height:0}
-.main{display:flex; flex-direction:column; gap:8px; min-width:0}
-.tiles{display:grid; grid-template-columns:repeat(5,1fr); gap:10px}
-.tl{background:var(--surface); border:1px solid var(--grid); border-radius:10px; padding:8px 12px; transition:background .15s,border-color .15s}
-.tl .k{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink2); font-weight:700}
-.tl .v{font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1.15; font-variant-numeric:tabular-nums}
-.tl .v small{font-size:13px; font-weight:600; color:var(--ink2); margin-left:3px}
-.tl.hot{background:var(--crit-bg); border-color:var(--crit)} .tl.hot .v{color:var(--crit)}
-.tl.inzone{background:var(--crit); border-color:var(--crit)} .tl.inzone .k,.tl.inzone .v,.tl.inzone .v small{color:#fff}
-.panel{background:var(--surface); border:1px solid var(--grid); border-radius:10px; padding:8px 12px 4px}
-.panel .hd{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
-.panel .hd b{font-size:13px}
-.zband{cursor:pointer}
-.zband rect{transition:fill-opacity .15s}
-input[type=range]{width:100%; accent-color:var(--blue); margin:2px 0 0}
+.main{display:flex; flex-direction:column; gap:6px; min-width:0}
+.panel{background:var(--surface); border:1px solid #cfd4da; border-radius:4px; padding:7px 12px 5px}
+.panel .hd{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.panel .hd b{font-size:13.5px}
+#scene{height:228px; position:relative; margin-top:4px}
+#scene canvas{display:block; width:100%; height:100%; cursor:grab; touch-action:none}
+.btns button{font:inherit; font-size:12.5px; padding:4px 10px; border-radius:3px; border:1px solid var(--axis); background:var(--surface); color:var(--ink); cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--blue-dark); border-color:var(--blue-dark); color:#fff}
+.legend{font-size:12px; color:var(--ink2)}
+.legend i{display:inline-block; width:12px; height:10px; margin-right:5px; vertical-align:-1px; border-radius:2px}
+.scrub{display:flex; align-items:center; gap:12px}
+.scrub input{flex:1; accent-color:var(--blue-dark)}
+.scrub span{font-size:12.5px; color:var(--ink2); white-space:nowrap; font-variant-numeric:tabular-nums}
 .side{display:flex; flex-direction:column; gap:10px; min-width:0}
-.card.zone h3{font-size:22px; margin:0}
-.kv{display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:13.5px; margin-top:8px}
-.kv span{color:var(--ink2)} .kv b{text-align:right; font-variant-numeric:tabular-nums}
+.side .kick{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2)}
 .zbtns{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
-.zbtns button{font:inherit; font-size:14px; font-weight:700; padding:7px 0; border-radius:8px; border:1px solid var(--crit); background:var(--surface); color:var(--crit); cursor:pointer}
+.zbtns button{font:inherit; font-size:14px; font-weight:800; padding:7px 0; border-radius:3px; border:1px solid var(--crit); background:var(--surface); color:var(--crit); cursor:pointer}
 .zbtns button[aria-pressed="true"]{background:var(--crit); color:#fff}
-.foot{margin-top:0}
+.zc{background:var(--surface); border:1px solid var(--crit); border-top:4px solid var(--crit); border-radius:4px; padding:12px 14px}
+.zc h3{margin:0; font-size:21px} .zc .where{font-size:12.5px; color:var(--ink2); margin-top:2px}
+.why{list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:6px}
+.why li{display:grid; grid-template-columns:20px 1fr; gap:6px; font-size:13.5px; line-height:1.35}
+.why li::before{content:"✓"; color:var(--good-ink); font-weight:900}
+.why li.no::before{content:"–"; color:var(--ink2)}
+.why b{font-variant-numeric:tabular-nums}
+.verdict{margin-top:12px; padding:8px 10px; background:var(--crit-bg); color:var(--crit); font-weight:800; font-size:14px; border-radius:3px}
+.go{font:inherit; font-size:13px; font-weight:700; margin-top:10px; width:100%; padding:8px; border-radius:3px; border:1px solid var(--blue-dark); background:var(--surface); color:var(--blue-dark); cursor:pointer}
+.mini{background:var(--surface); border:1px solid #cfd4da; border-radius:4px; padding:10px 14px; font-size:13px}
+.mini .big{font-size:20px; font-weight:800}
 .note{font-size:11.5px; color:var(--ink2)}
-@media (max-width:1100px){ .grid{grid-template-columns:1fr} .tiles{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:1100px){ .grid{grid-template-columns:1fr} .steps{grid-template-columns:repeat(2,1fr)} .top{flex-direction:column} .st:not(:last-child)::after{display:none} }
+@media (prefers-reduced-motion: reduce){ .st{transition:none} }
 </style>
 </head>
 <body>
 <div id="tip" role="status"></div>
 <div class="app">
-  <div class="top">
-    <div><div class="brand">Probably Wrong · démonstration</div><h1>Rejouer la nuit</h1></div>
-    <span class="ctl" role="group" aria-label="Campagne">Campagne <span class="btns" id="camp"></span></span>
-    <label class="ctl">Passage <select id="pass"></select></label>
-    <label class="ctl">Moteur <select id="unit"></select></label>
-    <button class="play" id="play" aria-label="Lecture">▶ Lecture</button>
-    <span class="ctl" id="clock"></span>
-  </div>
+  <header class="top">
+    <div>
+      <h1>Rejouer la nuit</h1>
+      <p class="sub">On rejoue un vrai passage de la rame sur la ligne. À chaque tronçon de 20 m, on compare la vibration du moteur à celle qu'il <b>aurait dû</b> avoir à cette vitesse. Là où la mesure dépasse nettement l'attendu, <b>et ce à chaque passage</b>, la voie est à inspecter.</p>
+    </div>
+    <div class="ctls">
+      <label>Passage <select id="pass"></select></label>
+      <label>Moteur <select id="unit"></select></label>
+      <button class="play" id="play" aria-label="Lecture">▶ Lecture</button>
+    </div>
+  </header>
+
+  <section class="steps" aria-label="Le raisonnement, en direct">
+    <div class="st" id="s1"><span class="n">1</span><div class="h">Mesurer</div><div class="w">Le capteur du moteur mesure sa vibration (V<sub>rms</sub>) sur chaque tronçon de 20 m.</div><div class="v">–</div><div class="s"></div></div>
+    <div class="st" id="s2"><span class="n">2</span><div class="h">Prédire</div><div class="w">Une IA prédit la vibration normale à cette vitesse, sans connaître l'endroit.</div><div class="v">–</div><div class="s"></div></div>
+    <div class="st" id="s3"><span class="n">3</span><div class="h">Comparer</div><div class="w">Excès E = mesuré ÷ attendu. ×1 : normal ; au-dessus du seuil : anormal.</div><div class="v">–</div><div class="s"></div></div>
+    <div class="st" id="s4"><span class="n">4</span><div class="h">Décider</div><div class="w">Une zone n'est retenue que si l'excès revient à chaque passage, sur plusieurs moteurs.</div><div class="v">–</div><div class="s"></div></div>
+  </section>
+
   <div class="grid">
     <div class="main">
-      <div class="tiles">
-        <div class="tl" id="tPk"><div class="k">Position</div><div class="v">–</div></div>
-        <div class="tl" id="tV"><div class="k">Vitesse</div><div class="v">–</div></div>
-        <div class="tl" id="tY"><div class="k">V<sub>rms</sub> mesuré</div><div class="v">–</div></div>
-        <div class="tl" id="tH"><div class="k">V<sub>rms</sub> attendu (jumeau)</div><div class="v">–</div></div>
-        <div class="tl" id="tE"><div class="k">Excès E</div><div class="v">–</div></div>
+      <div class="panel">
+        <div class="hd"><b>La rame sur la ligne, en 3D : elle tremble selon la vibration mesurée</b><span class="btns" id="views"><button type="button" data-v="follow">Suivre la rame</button><button type="button" data-v="all">Toute la ligne</button></span></div>
+        <div id="scene"></div>
+        <div class="legend" id="lg3d"></div>
       </div>
-      <div class="panel"><div class="hd"><b>La ligne</b><span class="legend" id="lgLine"></span></div><div id="line"></div></div>
-      <div class="panel"><div class="hd"><b>V<sub>rms</sub> mesuré et attendu</b><span class="legend" id="lgV"></span></div><div id="chV"></div></div>
-      <div class="panel"><div class="hd"><b>Excès E = mesuré ÷ attendu</b><span class="legend" id="lgE"></span></div><div id="chE"></div></div>
-      <input type="range" id="slider" min="0" max="1000" value="0" step="1" aria-label="Temps du passage">
+      <div class="panel"><div class="hd"><b>① et ② : vibration mesurée et vibration attendue</b><span class="legend" id="lgV"></span></div><div id="chV"></div></div>
+      <div class="panel"><div class="hd"><b>③ : excès E = mesuré ÷ attendu</b><span class="legend" id="lgE"></span></div><div id="chE"></div></div>
+      <div class="scrub"><input type="range" id="slider" min="0" max="1000" value="0" step="1" aria-label="Temps du passage"><span id="clock"></span></div>
     </div>
-    <div class="side">
+    <aside class="side">
+      <div class="kick">④ Les zones retenues, et pourquoi</div>
       <div class="zbtns" id="zbtns"></div>
       <div id="card"></div>
-    </div>
+      <div class="mini" id="here"></div>
+      <div class="note" id="foot"></div>
+    </aside>
   </div>
-  <div class="foot"><span id="footL"></span><span id="footR"></span></div>
 </div>
 <script>
 const D = /*__DATA__*/null;
@@ -86,70 +123,48 @@ const ESTAR = THR.e_star, TAU_X = Math.exp(CFG.tau);
 const TWIN_FLAG = new Set((TW.flagged_twin || []).map(s => s.segment_id));
 const SVGNS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
-const C = {blue: css("--blue"), dark: css("--blue-dark"), crit: css("--crit"), ink: css("--ink"), ink2: css("--ink2"), grid: css("--grid"), axis: css("--axis"), soft: css("--blue-soft"), surf: css("--surface")};
+const C = {blue: css("--blue"), dark: css("--blue-dark"), crit: css("--crit"), ink: css("--ink"), ink2: css("--ink2"), grid: css("--grid"), axis: css("--axis"), soft: css("--blue-soft"), surf: css("--surface"), warn: css("--warn")};
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rgbOf = c => { c = String(c).trim(); const h = c.length === 4 ? c.slice(1).split("").map(x => x + x).join("") : c.slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const rgb = (c, g = 1, a = 1) => { const v = c.map(x => Math.min(255, Math.round(g >= 1 ? x + (255 - x) * (g - 1) : x * g))); return a < 1 ? `rgba(${v.join(",")},${a})` : `rgb(${v.join(",")})`; };
 
-// ------------------------------------------------------------------ geometry
+// ------------------------------------------------------------------ geometry shared by the charts
 const X0 = SEG[0].pk_m, X1 = SEG[SEG.length - 1].pk_m + 20;
 const W = 1000, ML = 46, MR = 12;
 const sx = pkm => ML + (pkm - X0) / (X1 - X0) * (W - ML - MR);
 const zoneEnd = z => z.pk_to_m + 20;
 const inZone = pkm => ZONES.find(z => pkm >= z.pk_from_m && pkm < zoneEnd(z));
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-
 function pkTicks(svg, y0, y1, labels) {
   for (let k = Math.ceil(X0 / 1000); k <= Math.floor(X1 / 1000); k++) {
     el("line", {x1: sx(k * 1000), x2: sx(k * 1000), y1: y0, y2: y1, stroke: C.grid}, svg);
     if (labels) el("text", {x: sx(k * 1000), y: y1 + 13, "text-anchor": "middle"}, svg).textContent = f(k) + " km";
   }
 }
-function zoneBands(svg, y0, y1, cls) {
+function zoneBands(svg, y0, y1) {
   return ZONES.map(z => {
-    const g = el("g", {class: cls || ""}, svg);
+    const g = el("g", {style: "cursor:pointer"}, svg);
     const r = el("rect", {x: sx(z.pk_from_m) - 3, width: Math.max(6, sx(zoneEnd(z)) - sx(z.pk_from_m) + 6), y: y0, height: y1 - y0, fill: C.crit, "fill-opacity": .12}, g);
+    el("text", {x: (sx(z.pk_from_m) + sx(zoneEnd(z))) / 2, y: y0 + 11, "text-anchor": "middle", style: `fill:${C.crit};font-weight:800`}, g).textContent = z.name;
+    g.addEventListener("click", () => select(z.name));
     return {z, g, r};
   });
 }
 
-// ------------------------------------------------------------------ the line
-const LH = 92;
-const line = el("svg", {viewBox: `0 0 ${W} ${LH}`, role: "img", "aria-label": "Ligne, zones et position de la rame"});
-$("line").appendChild(line);
-pkTicks(line, 18, 62, true);
-el("line", {x1: sx(X0), x2: sx(X1), y1: 50, y2: 50, stroke: C.axis, "stroke-width": 6, "stroke-linecap": "round"}, line);
-const done = el("line", {x1: 0, x2: 0, y1: 50, y2: 50, stroke: C.blue, "stroke-width": 6, "stroke-linecap": "round"}, line);
-STOPS.forEach(s => el("rect", {x: sx(s) - 3, y: 47, width: 6, height: 6, fill: C.surf, stroke: C.ink2, "stroke-width": 1.5}, line));
-const lineBands = zoneBands(line, 8, 62, "zband");
-lineBands.forEach(b => {
-  el("text", {x: (sx(b.z.pk_from_m) + sx(zoneEnd(b.z))) / 2, y: 6, "text-anchor": "middle", class: "lbl", fill: C.crit, style: "fill:" + C.crit}, b.g).textContent = b.z.name;
-  b.g.addEventListener("click", () => select(b.z.name));
-  b.g.addEventListener("mousemove", ev => showTip(ev, `<b>${b.z.name}</b> · ${pk(b.z.pk_from_m)} → ${pk(zoneEnd(b.z))}<br>Cliquer pour la fiche preuve`));
-  b.g.addEventListener("mouseleave", hideTip);
-});
-// the trainset: a short rounded body with a nose pointing the way it runs
-const train = el("g", {}, line);
-el("rect", {x: -15, y: 36, width: 30, height: 12, rx: 4, fill: C.ink}, train);
-const nose = el("path", {d: "M15 36 L22 42 L15 48 Z", fill: C.ink}, train);
-el("rect", {x: -11, y: 38.5, width: 7, height: 4, rx: 1, fill: C.soft}, train);
-el("rect", {x: -2, y: 38.5, width: 7, height: 4, rx: 1, fill: C.soft}, train);
-$("lgLine").innerHTML = `<span><i style="background:${C.crit};opacity:.5;border-radius:2px"></i>zones à inspecter</span><span><i style="background:${C.surf};border:1.5px solid ${C.ink2};border-radius:1px"></i>arrêt</span><span><i class="ln"></i>parcouru</span>`;
-
-// ------------------------------------------------------------------ charts
+// ------------------------------------------------------------------ curves (steps 1 to 3)
 function chart(host, h) {
   const svg = el("svg", {viewBox: `0 0 ${W} ${h}`});
   $(host).appendChild(svg);
-  const defs = el("defs", {}, svg);
-  const id = "clip" + host;
-  const cp = el("clipPath", {id}, defs);
+  const defs = el("defs", {}, svg), id = "clip" + host, cp = el("clipPath", {id}, defs);
   const clip = el("rect", {x: 0, y: -5, width: 0, height: h + 10}, cp);
-  return {svg, h, clip, id, bands: null, ghost: el("g", {}, svg), axes: el("g", {}, svg), live: el("g", {"clip-path": `url(#${id})`}, svg), top: el("g", {}, svg)};
+  return {svg, h, clip, bands: null, ghost: el("g", {}, svg), axes: el("g", {}, svg), live: el("g", {"clip-path": `url(#${id})`}, svg), top: el("g", {}, svg)};
 }
-const cV = chart("chV", 205), cE = chart("chE", 180);
-[cV, cE].forEach(c => { c.bands = zoneBands(c.axes, 4, c.h - 18); pkTicks(c.axes, 4, c.h - 18, c === cE); });
-$("lgV").innerHTML = `<span><i class="ln"></i>mesuré</span><span><i class="ln" style="border-top:2px dashed ${C.ink}"></i>attendu par le jumeau, hors bloc</span>`;
-$("lgE").innerHTML = `<span><i class="ln" style="border-top:2px dashed ${C.crit}"></i>seuil E* = ${f(ESTAR, 2)}</span><span class="note">un passage seul ne décide rien : le seuil s'applique à la médiane des passages</span>`;
+const cV = chart("chV", 112), cE = chart("chE", 100);
+[cV, cE].forEach(c => { c.bands = zoneBands(c.axes, 2, c.h - 18); pkTicks(c.axes, 2, c.h - 18, c === cE); });
+$("lgV").innerHTML = `<span><i style="background:${C.blue}"></i>① mesuré</span> &nbsp; <span><i style="background:none;border-top:2px dashed ${C.ink};height:0;border-radius:0"></i>② attendu par l'IA</span>`;
+$("lgE").innerHTML = `<span><i style="background:none;border-top:2px dashed ${C.crit};height:0;border-radius:0"></i>seuil ×${f(ESTAR, 2)}</span> &nbsp; <span><i style="background:${C.crit}"></i>au-dessus du seuil</span>`;
 const cursors = [cV, cE].map(c => el("line", {y1: 2, y2: c.h - 18, stroke: C.ink, "stroke-width": 1.2, "stroke-dasharray": "3 3"}, c.top));
 const dots = [el("circle", {r: 4.5, fill: C.blue, stroke: C.surf, "stroke-width": 1.5}, cV.top), el("circle", {r: 4.5, fill: C.ink, stroke: C.surf, "stroke-width": 1.5}, cV.top), el("circle", {r: 5, fill: C.blue, stroke: C.surf, "stroke-width": 1.5}, cE.top)];
-
 const pathOf = (xs, ys) => xs.map((x, i) => (i && Math.abs(xs[i] - xs[i - 1]) < 1.5 * 20 / (X1 - X0) * (W - ML - MR) + 0.5 ? "L" : "M") + x.toFixed(1) + " " + ys[i].toFixed(1)).join("");
 let cur = null, yV, yE;
 const STOP_S = 8;
@@ -161,25 +176,22 @@ function drawTrace(t) {
   t.E = e; t.Y = y; t.H = hh; t.X = xs;
   // playback clock: a stop longer than STOP_S plays in STOP_S; the displayed clock stays real
   t.pc = t.t.map(() => 0); for (let i = 1; i < n; i++) t.pc[i] = t.pc[i - 1] + Math.min(STOP_S, t.t[i] - t.t[i - 1]);
-  // Vrms axis
   const vmax = nice(Math.max(...y, ...hh) / 4) * 4;
-  yV = v => (cV.h - 18) - v / vmax * (cV.h - 26);
-  for (let k = 0; k <= 4; k++) { const v = vmax * k / 4, yy = yV(v);
-    const g = el("g", {class: "yax"}, cV.axes);
+  yV = v => (cV.h - 18) - v / vmax * (cV.h - 24);
+  for (let k = 0; k <= 4; k++) { const v = vmax * k / 4, yy = yV(v), g = el("g", {class: "yax"}, cV.axes);
     el("line", {x1: ML, x2: W - MR, y1: yy, y2: yy, stroke: C.grid}, g);
     el("text", {x: ML - 6, y: yy + 4, "text-anchor": "end"}, g).textContent = f(v, v < 0.1 ? 2 : 1); }
   el("text", {x: 2, y: 10, class: "yax"}, cV.axes).textContent = "g";
-  // E axis, log scale
   const lmin = Math.log(0.25), lmax = Math.log(Math.max(8, ...e.filter(Number.isFinite)) * 1.05);
-  yE = v => (cE.h - 18) - (Math.log(Math.max(v, 0.25)) - lmin) / (lmax - lmin) * (cE.h - 26);
-  [0.25, 0.5, 1, 2, 4, 8].forEach(v => { if (Math.log(v) > lmax) return; const yy = yE(v), g = el("g", {class: "yax"}, cE.axes);
+  yE = v => (cE.h - 18) - (Math.log(Math.max(v, 0.25)) - lmin) / (lmax - lmin) * (cE.h - 24);
+  [0.25, 1, 4].forEach(v => { if (Math.log(v) > lmax) return; const yy = yE(v), g = el("g", {class: "yax"}, cE.axes);
     el("line", {x1: ML, x2: W - MR, y1: yy, y2: yy, stroke: v === 1 ? C.axis : C.grid}, g);
     el("text", {x: ML - 6, y: yy + 4, "text-anchor": "end"}, g).textContent = "×" + f(v, v < 1 ? 2 : 0); });
   const gT = el("g", {class: "yax"}, cE.axes);
   el("line", {x1: ML, x2: W - MR, y1: yE(ESTAR), y2: yE(ESTAR), stroke: C.crit, "stroke-width": 1.5, "stroke-dasharray": "6 4"}, gT);
-  // ghost (whole pass, faint) and live (revealed up to the cursor)
   const pY = pathOf(xs, y.map(yV)), pH = pathOf(xs, hh.map(yV));
   el("path", {d: pY, fill: "none", stroke: C.blue, "stroke-opacity": .14, "stroke-width": 1.5}, cV.ghost);
+  el("path", {d: pH, fill: "none", stroke: C.ink, "stroke-opacity": .25, "stroke-width": 1.4, "stroke-dasharray": "5 3"}, cV.ghost);
   el("path", {d: pY, fill: "none", stroke: C.blue, "stroke-width": 2}, cV.live);
   el("path", {d: pH, fill: "none", stroke: C.ink, "stroke-width": 1.8, "stroke-dasharray": "5 3"}, cV.live);
   const bw = Math.max(2, (sx(20) - sx(0)) * 0.8);
@@ -188,75 +200,186 @@ function drawTrace(t) {
     el("rect", {x: xs[i] - bw / 2, width: bw, y: Math.min(yy, y1), height: Math.max(1, Math.abs(y1 - yy)), fill: hot ? C.crit : C.blue, "fill-opacity": .14}, cE.ghost);
     el("rect", {x: xs[i] - bw / 2, width: bw, y: Math.min(yy, y1), height: Math.max(1, Math.abs(y1 - yy)), fill: hot ? C.crit : C.blue}, cE.live);
   });
-  nose.setAttribute("d", t.dir < 0 ? "M-15 36 L-22 42 L-15 48 Z" : "M15 36 L22 42 L15 48 Z");
 }
+
+// ------------------------------------------------------------------ the 3D scene: the line, the rame, its shaking
+// Plain canvas 2D with a small perspective camera; no library, no network. World unit = 100 m along
+// the line; the rame and the track are drawn wider than life so they stay visible.
+const scene = (() => {
+  const host = $("scene"), cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "La ligne en 3D : la rame avance et tremble selon la vibration mesurée ; à côté, une barre par tronçon de 20 m");
+  host.appendChild(cv);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const XC = (X0 + X1) / 2, X = m => (m - XC) / 100;
+  const HB = .5;                       // bar height of the usual level (×1)
+  const ZB0 = -1.05, ZB1 = -.72;      // the bar wall, beside the track
+  const BLUE = rgbOf(C.blue), SOFT = rgbOf(C.soft), RED = rgbOf(C.crit), INK = rgbOf(C.ink), GR = rgbOf("#e9ecef"), BAL = rgbOf("#d6d0c6"), RAIL = rgbOf("#7f8893"), BODY = rgbOf("#e8ebef"), ROOF = rgbOf("#c9cfd6"), WIN = rgbOf("#1f2a36"), BOG = rgbOf("#2f343a");
+  let Wd = 0, Hd = 0, dpr = 1, raf = 0, vis = true, view = "follow", drag = null, uyaw = 0, upitch = 0;
+  let cam = null, T = null, hmed = 1, idx = 0, xT = 0, rings = [], lastHot = -1, playing = false;
+  const goal = () => {
+    const dir = T ? T.dir : 1;
+    if (view === "all") return {t: [0, 2.2, 0], span: (X(X1) - X(X0)) * 1.04, yaw: -.12 + uyaw, pitch: .28 + upitch};
+    return {t: [X(xT) + dir * 1.6, .55, -.45], span: 8.5, yaw: -.62 * dir + uyaw, pitch: .3 + upitch};
+  };
+  const label = (x, y, txt, col, weight = 700, size = 12, align = "center") => { ctx.font = `${weight} ${size}px system-ui,-apple-system,"Segoe UI",sans-serif`; ctx.textAlign = align;
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); };
+  function draw(now) {
+    if (!Wd || !Hd || !T) return;
+    const g = goal();
+    if (!cam || !playing && !drag && !anim) cam = {t: g.t.slice(), span: g.span, yaw: g.yaw, pitch: g.pitch};
+    else { const a = .14; cam.t = cam.t.map((v, i) => v + (g.t[i] - v) * a); for (const k of ["span", "yaw", "pitch"]) cam[k] += (g[k] - cam[k]) * a; }
+    const hotNow = T.E[idx] > ESTAR, amp = REDUCED || !playing ? 0 : Math.min(.09, .02 * T.Y[idx] / hmed);
+    const jolt = REDUCED ? 0 : rings.reduce((s, r) => s + Math.max(0, 1 - (now - r.t) / 260) * .006 * r.k, 0);
+    const foc = Hd / (2 * Math.tan(.2)), dist = cam.span * foc / (Wd * .92), cp = Math.cos(cam.pitch);
+    const yaw = cam.yaw + jolt * Math.sin(now / 17);
+    const eye = [cam.t[0] + dist * cp * Math.sin(yaw), cam.t[1] + dist * Math.sin(cam.pitch), cam.t[2] + dist * cp * Math.cos(yaw)];
+    const fw = norm(sub(cam.t, eye)), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw);
+    const Pj = q => { const v = sub(q, eye), z = dot(v, fw); return [Wd / 2 + dot(v, rt) * foc / z, Hd / 2 - dot(v, up) * foc / z, z]; };
+    const poly = (q, fill, stroke, lw = .7) => { const p = q.map(Pj); if (p.some(r => r[2] < .3)) return; ctx.beginPath(); p.forEach((r, i) => i ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1])); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+    const seg = (a, b, col, lw = 1, dash = null) => { const p = Pj(a), q = Pj(b); if (p[2] < .3 || q[2] < .3) return; ctx.setLineDash(dash || []); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]); };
+    const box = (xa, xb, ya, yb, za, zb, c) => {   // visible faces of an axis-aligned box, back to front
+      if (eye[1] > yb) poly([[xa, yb, za], [xb, yb, za], [xb, yb, zb], [xa, yb, zb]], rgb(c, 1.1));
+      if (eye[0] > xb) poly([[xb, ya, za], [xb, ya, zb], [xb, yb, zb], [xb, yb, za]], rgb(c, .8)); else if (eye[0] < xa) poly([[xa, ya, za], [xa, ya, zb], [xa, yb, zb], [xa, yb, za]], rgb(c, .8));
+      const zf = eye[2] > zb ? zb : za; poly([[xa, ya, zf], [xb, ya, zf], [xb, yb, zf], [xa, yb, zf]], rgb(c, .95)); };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wd, Hd); ctx.lineJoin = "round";
+    // what the camera can see along the line
+    const near = view === "all" ? [X(X0) - 1, X(X1) + 1] : [X(xT) - 9, X(xT) + 12];
+    const lo = Math.max(X(X0) - .5, near[0]), hi = Math.min(X(X1) + .5, near[1]);
+    // ground, ballast, sleepers, rails
+    for (let a = lo; a < hi; a += 1) { const b = Math.min(hi, a + 1);
+      poly([[a, 0, -1.4], [b, 0, -1.4], [b, 0, 1.2], [a, 0, 1.2]], rgb(GR));
+      poly([[a, .005, -.42], [b, .005, -.42], [b, .005, .42], [a, .005, .42]], rgb(BAL)); }
+    if (view !== "all") for (let a = Math.ceil(lo / .1) * .1; a < hi; a += .1) seg([a, .01, -.32], [a, .01, .32], rgb(rgbOf("#a99f92")), 2);
+    for (const zr of [-.2, .2]) seg([lo, .02, zr], [hi, .02, zr], rgb(RAIL), view === "all" ? 1 : 2);
+    // km posts and stations
+    for (let v = Math.ceil(X0 / 1000) * 1000; v <= X1; v += 1000) { if (X(v) < lo || X(v) > hi) continue; const p = Pj([X(v), 0, .95]);
+      if (p[2] > .3 && (view !== "all" || v % 2000 === 0)) label(p[0], p[1] + 4, f(v / 1000) + " km", C.ink2, 600, 11.5); }
+    for (const s of STOPS) { const x = X(s); if (x < lo || x > hi) continue; box(x - .5, x + .5, 0, .06, .48, .9, rgbOf("#b9bfc6")); const p = Pj([x, .1, .7]); if (p[2] > .3 && view !== "all") label(p[0], p[1] - 4, "station", C.ink2, 600, 11); }
+    // zones: red patches on the track
+    for (const z of ZONES) { const a = X(z.pk_from_m), b = X(zoneEnd(z)); if (b < lo || a > hi) continue;
+      const here = inZone(T.pk[idx]) === z, sel = z.name === S.zone;
+      poly([[a - .05, .03, -1.15], [b + .05, .03, -1.15], [b + .05, .03, .5], [a - .05, .03, .5]], rgb(RED, 1, here ? .42 : sel ? .26 : .16));
+      const top = view === "all" ? 3.4 : 1.25; seg([(a + b) / 2, .03, -1.15], [(a + b) / 2, top, -1.15], C.crit, 1.2);
+      const p = Pj([(a + b) / 2, top, -1.15]); if (p[2] > .3) label(p[0], p[1] - 5, z.name, C.crit, 800, here ? 16 : 13); }
+    // the bars: one per 20 m already travelled, height = measured; the dark tick = what the IA expected
+    const w = .2 * (view === "all" ? .5 : .38), K = view === "all" ? 7 : 1, list = [];
+    for (let i = 0; i < T.n; i++) { const x = T.x[i]; if (x < lo || x > hi) continue; list.push(i); }
+    list.sort((i, j) => Math.abs(T.x[j] - eye[0]) - Math.abs(T.x[i] - eye[0]));
+    for (const i of list) {
+      const x = T.x[i], he = T.H[i] / hmed * HB * K, passed = T.dir > 0 ? x <= X(xT) + .001 : x >= X(xT) - .001;
+      if (!passed) { if (view !== "all") seg([x - w, he, ZB1], [x + w, he, ZB1], rgb(INK, 1.6), 1.5); continue; }
+      const hm = Math.min(9 * HB * K, T.Y[i] / hmed * HB * K), hot = T.E[i] > ESTAR;
+      box(x - w, x + w, 0, hm, ZB0, ZB1, hot ? RED : rgbOf(C.blue).map((c, k) => c + (SOFT[k] - c) * .15));
+      seg([x - w * 1.6, he, ZB1 + .001], [x + w * 1.6, he, ZB1 + .001], C.ink, view === "all" ? 1 : 2);
+    }
+    // impact rings on the ground where the excess jumps above the threshold
+    rings = rings.filter(r => now - r.t < 900);
+    for (const r of rings) { const u = (now - r.t) / 900, rad = .15 + u * (.5 + .25 * r.k), pts = [];
+      for (let k = 0; k <= 24; k++) { const a = k / 24 * 2 * Math.PI; pts.push(Pj([r.x + rad * Math.cos(a), .04, rad * .8 * Math.sin(a)])); }
+      if (pts.some(p => p[2] < .3)) continue; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.strokeStyle = rgb(RED, 1, (1 - u) * .9); ctx.lineWidth = 3 * (1 - u) + .5; ctx.stroke(); }
+    // the rame: two cars, the instrumented motor glows with the excess
+    const x = X(xT), d = T.dir, t = now / 1000;
+    const dy = amp * (Math.sin(t * 61) * .6 + Math.sin(t * 23) * .4), roll = amp * .9 * Math.sin(t * 37);
+    const E = T.E[idx], mc = E > ESTAR ? RED : E > 1 ? rgbOf(C.warn) : BLUE;
+    for (const [c0, c1] of [[-.95, -.02], [.02, .95]]) {
+      const xa = x + Math.min(c0 * d, c1 * d), xb = x + Math.max(c0 * d, c1 * d), ya = .1 + dy, yb = .46 + dy;
+      for (const bx of [xa + .14, xb - .14]) box(bx - .1, bx + .1, .02, .1 + dy * .4, -.17, .17, BOG);
+      box(xa, xb, ya, yb, -.25 - roll * .3, .25 - roll * .3, BODY);
+      poly([[xa + .06, yb - .12, .251 - roll * .3], [xb - .06, yb - .12, .251 - roll * .3], [xb - .06, yb - .05, .251 - roll * .3], [xa + .06, yb - .05, .251 - roll * .3]], rgb(WIN));
+      poly([[xa + .06, yb - .12, -.251 - roll * .3], [xb - .06, yb - .12, -.251 - roll * .3], [xb - .06, yb - .05, -.251 - roll * .3], [xa + .06, yb - .05, -.251 - roll * .3]], rgb(WIN));
+      poly([[xa, yb + .001, -.25 - roll * .3], [xb, yb + .001, -.25 - roll * .3], [xb, yb + .001, .25 - roll * .3], [xa, yb + .001, .25 - roll * .3]], rgb(ROOF));
+    }
+    const mx = x + d * .8; box(mx - .09, mx + .09, .03, .13 + dy * .5, -.2, .2, mc);
+    if (hotNow && playing && !REDUCED) for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + t * 9, r0 = .2, r1 = .38 + .1 * Math.sin(t * 40 + k);
+      seg([mx + r0 * Math.cos(a), .1 + r0 * Math.sin(a) * .5, .22], [mx + r1 * Math.cos(a), .1 + r1 * Math.sin(a) * .5, .22], C.crit, 2); }
+    const pm = Pj([mx, .5 + dy, .25]); if (pm[2] > .3) label(pm[0], pm[1] - (view === "all" ? 10 : 26), view === "all" ? "▼ la rame" : "moteur instrumenté", view === "all" ? C.ink : rgb(mc), 800, view === "all" ? 13 : 11.5);
+    // caption
+    label(12, 20, view === "all" ? "Toute la ligne : une barre par tronçon déjà parcouru" : (hotNow ? `Excès ×${f(E, 1)} : la vibration dépasse nettement l'attendu` : "La barre suit la vibration mesurée ; le trait noir, ce que l'IA attendait"), hotNow ? C.crit : C.ink, 700, 13.5, "left");
+  }
+  let anim = false;
+  const loop = now => { raf = 0; draw(now); if (vis && (playing || rings.length || anim || drag)) raf = requestAnimationFrame(loop); };
+  const req = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const size = () => { const r = host.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; Wd = r.width; Hd = r.height; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); req(); };
+  new ResizeObserver(size).observe(host);
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) req(); }).observe(host);
+  cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, yaw: uyaw, pitch: upitch}; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; req(); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; uyaw = drag.yaw - (e.clientX - drag.x) * .006; upitch = Math.max(-.22, Math.min(.8, drag.pitch + (e.clientY - drag.y) * .004)); req(); });
+  const end = () => { drag = null; cv.style.cursor = ""; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("dblclick", () => { uyaw = 0; upitch = 0; req(); });
+  const vb = [...$("views").querySelectorAll("button")];
+  const sync = () => vb.forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  vb.forEach(b => b.addEventListener("click", () => { view = b.dataset.v; uyaw = 0; upitch = 0; anim = true; setTimeout(() => { anim = false; }, 1200); sync(); req(); }));
+  sync();
+  $("lg3d").innerHTML = `<span><i style="background:${C.blue}"></i>barre = vibration mesurée</span> &nbsp; <span><i style="background:${C.ink};height:3px;vertical-align:3px"></i>attendu par l'IA</span> &nbsp; <span><i style="background:${C.crit}"></i>au-dessus du seuil</span> &nbsp; <span><i style="background:${C.crit};opacity:.35"></i>zone retenue</span> &nbsp; <span class="note">glisser pour tourner</span>`;
+  return {
+    setTrace(t) { T = {n: t.pk.length, dir: t.dir, x: t.pk.map(p => X(p + 10)), pk: t.pk, Y: t.Y, H: t.H, E: t.E}; hmed = med(t.H) || 1; rings = []; lastHot = -1; cam = null; req(); },
+    setPos(i, pkm, isPlaying) { playing = isPlaying;
+      if (isPlaying && i !== idx && T.E[i] > ESTAR && i !== lastHot) { rings.push({x: T.x[i], t: performance.now(), k: Math.min(3, T.E[i] / ESTAR)}); lastHot = i; }
+      idx = i; xT = pkm; req(); },
+  };
+})();
 
 // ------------------------------------------------------------------ state
 const camps = [...new Set(TR.map(t => t.d))].sort();
 const passesOf = d => [...new Set(TR.filter(t => t.d === d).map(t => t.p))].sort((a, b) => a - b);
 const tracesOf = (d, p) => TR.filter(t => t.d === d && t.p === p);
-// the opening trace: the one that crosses the worst zone with the largest excess
+// the opening trace: eastbound, the largest excess inside the strongest zone
 const peakE = t => { let m = -1; t.pk.forEach((p, i) => { if (ZONES[0] && p >= ZONES[0].pk_from_m && p < zoneEnd(ZONES[0])) m = Math.max(m, t.y[i] / t.h[i]); }); return m; };
-// eastbound first: the trainset crosses Z4 and Z3 before reaching the worst zone
 const east = TR.filter(t => t.dir > 0 && peakE(t) > 0), pool = east.length ? east : TR;
 const opening = pool.reduce((a, t) => (peakE(t) > peakE(a) ? t : a), pool[0]);
 let S = {d: opening.d, p: opening.p, u: opening.u, t: 0, playing: false, zone: ZONES[0] ? ZONES[0].name : null};
 
-$("camp").innerHTML = camps.map(d => `<button type="button" data-d="${d}">${d}</button>`).join("");
-$("camp").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const d = +b.dataset.d; if (d === S.d) return; const p = passesOf(d)[0]; setTrace(d, p, tracesOf(d, p)[0].u); }));
+$("pass").innerHTML = camps.map(d => `<optgroup label="Campagne de mesure ${d}">${passesOf(d).map(p => { const ts = tracesOf(d, p), t = ts[0], a = Math.min(...t.pk), b = Math.max(...t.pk);
+  return `<option value="${d}:${p}">Passage ${p + 1} · ${t.dir < 0 ? "← vers l'ouest" : "→ vers l'est"} · ${f((b - a) / 1000, 1)} km</option>`; }).join("")}</optgroup>`).join("");
 function fillSelectors() {
-  $("camp").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.d === S.d));
-  $("pass").innerHTML = passesOf(S.d).map(p => { const ts = tracesOf(S.d, p), t = ts[0];
-    const a = Math.min(...t.pk), b = Math.max(...t.pk);
-    return `<option value="${p}">n° ${p} · ${t.dir < 0 ? "← vers l'ouest" : "→ vers l'est"} · ${f((b - a) / 1000, 1)} km · ${ts.length} moteur${ts.length > 1 ? "s" : ""}</option>`; }).join("");
-  $("pass").value = S.p;
+  $("pass").value = `${S.d}:${S.p}`;
   $("unit").innerHTML = tracesOf(S.d, S.p).map(t => `<option value="${t.u}">${esc(unitName(t.u))}</option>`).join("");
   $("unit").value = S.u;
 }
-$("pass").addEventListener("change", () => { const p = +$("pass").value, ts = tracesOf(S.d, p); setTrace(S.d, p, (ts.find(t => t.u === S.u) || ts[0]).u); });
+$("pass").addEventListener("change", () => { const [d, p] = $("pass").value.split(":").map(Number), ts = tracesOf(d, p); setTrace(d, p, (ts.find(t => t.u === S.u) || ts[0]).u); });
 $("unit").addEventListener("change", () => setTrace(S.d, S.p, $("unit").value));
-
 function setTrace(d, p, u) {
   S.d = d; S.p = p; S.u = u;
   cur = TR.find(t => t.d === d && t.p === p && t.u === u);
-  fillSelectors(); drawTrace(cur);
+  fillSelectors(); drawTrace(cur); scene.setTrace(cur);
   S.t = 0; setPlaying(false); update(); renderCard();
 }
-
-// position at time t: linear between the cells around it
 function at(t) {
-  const T = cur.pc; let i = 0;
-  while (i < T.length - 1 && T[i + 1] <= t) i++;
-  const j = Math.min(T.length - 1, i + 1), u = T[j] === T[i] ? 0 : Math.max(0, Math.min(1, (t - T[i]) / (T[j] - T[i])));
+  const Tm = cur.pc; let i = 0;
+  while (i < Tm.length - 1 && Tm[i + 1] <= t) i++;
+  const j = Math.min(Tm.length - 1, i + 1), u = Tm[j] === Tm[i] ? 0 : Math.max(0, Math.min(1, (t - Tm[i]) / (Tm[j] - Tm[i])));
   return {i, pk: cur.pk[i] + 10 + (cur.pk[j] - cur.pk[i]) * u, tt: cur.t[i] + (cur.t[j] - cur.t[i]) * u};
 }
-const tile = (id, html, cls) => { const n = $(id); n.querySelector(".v").innerHTML = html; n.className = "tl" + (cls ? " " + cls : ""); };
+const step = (id, v, s, cls) => { const n = $(id); n.querySelector(".v").innerHTML = v; n.querySelector(".s").innerHTML = s; n.className = "st" + (cls ? " " + cls : ""); };
 function update() {
   const tmax = cur.t[cur.t.length - 1];
   const {i, pk: x, tt} = at(S.t);
-  const X = sx(x), x0 = cur.X[0];
-  const lo = Math.min(x0, X), hi = Math.max(x0, X);
+  const Xs = sx(x), x0 = cur.X[0], lo = Math.min(x0, Xs), hi = Math.max(x0, Xs);
   for (const c of [cV, cE]) { c.clip.setAttribute("x", lo - 4); c.clip.setAttribute("width", hi - lo + 8); }
-  cursors.forEach(c => { c.setAttribute("x1", X); c.setAttribute("x2", X); });
+  cursors.forEach(c => { c.setAttribute("x1", Xs); c.setAttribute("x2", Xs); });
   dots[0].setAttribute("cx", cur.X[i]); dots[0].setAttribute("cy", yV(cur.Y[i]));
   dots[1].setAttribute("cx", cur.X[i]); dots[1].setAttribute("cy", yV(cur.H[i]));
   dots[2].setAttribute("cx", cur.X[i]); dots[2].setAttribute("cy", yE(cur.E[i]));
-  train.setAttribute("transform", `translate(${X} 0)`);
-  done.setAttribute("x1", lo); done.setAttribute("x2", hi);
   const z = inZone(cur.pk[i]), e = cur.E[i];
-  [lineBands, cV.bands, cE.bands].forEach(bs => bs.forEach(b => b.r.setAttribute("fill-opacity", b.z === z ? .55 : (b.z.name === S.zone ? .22 : .1))));
-  tile("tPk", pk(x) + (z ? ` <small>${z.name}</small>` : ""), z ? "inzone" : "");
-  tile("tV", f(cur.v[i] / 10) + "<small>km/h</small>");
-  tile("tY", f(cur.Y[i], 3) + "<small>g</small>");
-  tile("tH", f(cur.H[i], 3) + "<small>g</small>");
-  tile("tE", "×" + f(e, 2), e > ESTAR ? "hot" : "");
+  [cV.bands, cE.bands].forEach(bs => bs.forEach(b => b.r.setAttribute("fill-opacity", b.z === z ? .5 : (b.z.name === S.zone ? .22 : .1))));
+  scene.setPos(i, x, S.playing);
+  step("s1", f(cur.Y[i], 3) + "<small>g</small>", `${pk(x)} · ${esc(unitShort(cur.u))}`);
+  step("s2", f(cur.H[i], 3) + "<small>g</small>", `à ${f(cur.v[i] / 10)} km/h`);
+  step("s3", "×" + f(e, 2), e > ESTAR ? `au-dessus du seuil ×${f(ESTAR, 2)}` : "dans la normale", e > ESTAR ? "hot" : "");
+  if (z) step("s4", `${z.name} : à inspecter`, `excès ×${f(z.peak.excess_med, 1)} sur ${f(z.peak.n_passes)} passages · ${f(z.peak.A)} moteurs sur ${f(z.peak.n_units)}`, "zone");
+  else if (e > ESTAR) step("s4", "À surveiller", "pic isolé : un seul passage ne décide rien", "watch");
+  else step("s4", "Rien à signaler", "hors des zones retenues");
   $("slider").value = Math.round(S.t / qmax() * 1000);
   const mm = s => Math.floor(s / 60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
   $("clock").textContent = mm(tt) + " / " + mm(tmax) + (qmax() < tmax - 1 ? " · arrêts en accéléré" : "");
+  renderHere();
 }
 
-// ------------------------------------------------------------------ playback: one pass in about 25 s
-const PLAY_S = 25;
+// ------------------------------------------------------------------ playback: one pass in about 40 s
+const PLAY_S = 40;
 let last = null;
 function frame(ts) {
   if (!S.playing) return;
@@ -270,7 +393,7 @@ function setPlaying(on) {
   S.playing = on; last = null;
   $("play").textContent = on ? "❚❚ Pause" : "▶ Lecture";
   $("play").setAttribute("aria-label", on ? "Pause" : "Lecture");
-  if (on) { if (S.t >= qmax()) S.t = 0; requestAnimationFrame(frame); }
+  if (on) { if (S.t >= qmax()) S.t = 0; requestAnimationFrame(frame); } else if (cur) scene.setPos(at(S.t).i, at(S.t).pk, false);
 }
 $("play").addEventListener("click", () => setPlaying(!S.playing));
 $("slider").addEventListener("input", () => { setPlaying(false); S.t = $("slider").value / 1000 * qmax(); update(); });
@@ -281,45 +404,43 @@ document.addEventListener("keydown", ev => {
     const tmax = qmax(); S.t = Math.max(0, Math.min(tmax, S.t + (ev.code === "ArrowRight" ? 1 : -1) * tmax / 100)); update(); }
 });
 
-// ------------------------------------------------------------------ evidence card
+// ------------------------------------------------------------------ step 4: why each zone is kept
 $("zbtns").innerHTML = ZONES.map(z => `<button type="button" data-z="${z.name}">${z.name}</button>`).join("");
 $("zbtns").querySelectorAll("button").forEach(b => b.addEventListener("click", () => select(b.dataset.z)));
 function select(name) { S.zone = name; renderCard(); update(); }
+// jump a few seconds before the rame enters the zone, and play
+function goZone(z) {
+  const k = cur.pk.findIndex(q => q >= z.pk_from_m && q < zoneEnd(z));
+  if (k < 0) return;
+  S.t = Math.max(0, cur.pc[k] - .12 * qmax()); update(); setPlaying(true);
+}
 function renderCard() {
   $("zbtns").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.z === S.zone));
   const z = ZONES.find(q => q.name === S.zone);
   if (!z) { $("card").innerHTML = ""; return; }
-  const p = z.peak, len = zoneEnd(z) - z.pk_from_m;
-  // this pass, this motor, inside the zone
-  let ePass = null;
-  cur.pk.forEach((q, i) => { if (q >= z.pk_from_m && q < zoneEnd(z)) ePass = Math.max(ePass ?? -Infinity, cur.E[i]); });
-  const twin = TWIN_FLAG.has(p.segment_id);
-  $("card").innerHTML = `<div class="card zone">
-    <div class="kicker" style="color:var(--crit)">Fiche preuve</div>
+  const p = z.peak, len = zoneEnd(z) - z.pk_from_m, twin = TWIN_FLAG.has(p.segment_id);
+  const crosses = cur.pk.some(q => q >= z.pk_from_m && q < zoneEnd(z));
+  $("card").innerHTML = `<div class="zc">
     <h3>${z.name} · ${pk(z.pk_from_m)} → ${pk(zoneEnd(z))}</h3>
-    <div class="small">${f(len)} m de voie · ${esc(TYPE[p.type] || p.type)} · régime : ${esc(REG[p.regime_main] || p.regime_main || "–")}</div>
-    <div class="row c2" style="margin-top:10px">
-      <div><div class="small">Excès E médian</div><div class="big" style="color:var(--crit)">×${f(p.excess_med, 1)}</div><div class="small">IC 95 % : ×${f(p.excess_lo, 1)} à ×${f(p.excess_hi, 1)}</div></div>
-      <div><div class="small">D<sub>rel</sub> (dose relative)</div><div class="big">${f(p.drel_idx, 1)}</div><div class="small">rang ${f(p.rank)} sur ${f(R.ranking.n_ranked)}</div></div>
-    </div>
-    <div class="kv">
-      <span>Moteurs d'accord (E &gt; ${f(TAU_X)})</span><b>${f(p.A)} sur ${f(p.n_units)}</b>
-      <span>Passages avec choc</span><b>${f(p.R_shock * 100)} %</b>
-      <span>Passages · mesures</span><b>${f(p.n_passes)} · ${f(p.n_obs)}</b>
-      <span>Vitesse médiane</span><b>${f(p.speed_med_kmh)} km/h</b>
-      <span>Distance à l'arrêt</span><b>${f(p.dist_to_stop_m)} m</b>
-      <span>Score z (seuil ${f(CFG.z_star)})</span><b>${f(p.z, 1)} [${f(p.z_lo, 1)} ; ${f(p.z_hi, 1)}]</b>
-      <span>IA indépendante (jumeau)</span><b style="color:${twin ? "var(--good-ink)" : "var(--ink2)"}">${twin ? "confirmée" : "non confirmée"}</b>
-    </div>
-  </div>
-  <div class="card"><div class="small">Ce passage, ce moteur, dans ${z.name}</div>
-    <div style="font-size:20px;font-weight:700">${ePass == null ? "pas de mesure ici" : "E max = ×" + f(ePass, 2)}</div>
-    <div class="small">Une seule mesure ne suffit pas : la fiche agrège ${f(p.n_passes)} passages.</div></div>`;
+    <div class="where">${f(len)} m de voie · ${f(p.speed_med_kmh)} km/h en moyenne · ${f(p.dist_to_stop_m)} m d'une station</div>
+    <ul class="why">
+      <li><span>Le moteur y vibre <b>×${f(p.excess_med, 1)}</b> plus que l'attendu (médiane de ${f(p.n_passes)} passages ; entre ×${f(p.excess_lo, 1)} et ×${f(p.excess_hi, 1)} à 95 %).</span></li>
+      <li><span>Un choc dans <b>${f(p.R_shock * 100)} %</b> des passages : il revient à chaque fois.</span></li>
+      <li><span><b>${f(p.A)} moteurs sur ${f(p.n_units)}</b> y voient un excès supérieur à ×${f(TAU_X)}.</span></li>
+      <li class="${twin ? "" : "no"}"><span>${twin ? "L'IA, qui ne connaît pas la position, <b>la signale aussi</b>." : "L'IA ne la signale pas à ce seuil."}</span></li>
+    </ul>
+    <div class="verdict">Verdict : à inspecter en priorité</div>
+    ${crosses ? `<button type="button" class="go" id="goZ">▶ Voir la rame traverser ${z.name}</button>` : `<div class="note" style="margin-top:8px">Ce passage ne traverse pas ${z.name} : choisir un autre passage.</div>`}
+  </div>`;
+  const g = $("goZ"); if (g) g.addEventListener("click", () => goZone(z));
+  renderHere();
 }
-
-// ------------------------------------------------------------------ footer
-$("footL").textContent = `Probably Wrong · données agrégées (cellule de 20 m × passage × moteur), positions en PK`;
-$("footR").textContent = `run stats ${RUN.run_id || "–"} · run jumeau ${(D.twin_run || {}).run_id || "–"} · jumeau recalculé hors bloc, écart max ${f((DM.parity.max_rel_gap || 0) * 100, 3)} % · espace : lecture/pause`;
+function renderHere() {
+  const z = ZONES.find(q => q.name === S.zone); if (!z || !cur) { $("here").innerHTML = ""; return; }
+  let ePass = null; cur.pk.forEach((q, i) => { if (q >= z.pk_from_m && q < zoneEnd(z)) ePass = Math.max(ePass ?? -Infinity, cur.E[i]); });
+  $("here").innerHTML = `<div class="note">Ce passage, ce moteur, dans ${z.name}</div><div class="big">${ePass == null ? "pas de mesure ici" : "excès max ×" + f(ePass, 2)}</div><div class="note">Un passage seul ne décide rien : la zone agrège tous les passages.</div>`;
+}
+$("foot").textContent = `Données agrégées par tronçon de 20 m. Espace : lecture ou pause.`;
 
 setTrace(S.d, S.p, S.u);
 })();

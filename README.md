@@ -53,8 +53,11 @@ Une carte des zones de voie à inspecter, explicable en une phrase, confirmée p
 Flèches pour naviguer, `P` pour imprimer.
 
 **Ouvrir le prototype « Rejouer la nuit » :** double-cliquer sur `presentation/demo.html` (un seul fichier,
-sans serveur ni réseau). On rejoue un passage de la rame le long de la ligne : V<sub>rms</sub> mesuré, V<sub>rms</sub>
-attendu par le jumeau, excès E, et la fiche preuve de chaque zone Z1 à Z4.
+sans serveur ni réseau). On rejoue un vrai passage de la rame : en 3D, elle avance et tremble selon la vibration
+mesurée, une barre par tronçon de 20 m. Quatre étapes s'affichent en direct : 1. mesurer (V<sub>rms</sub>),
+2. prédire (le niveau attendu par le jumeau, sans connaître la position), 3. comparer (excès E = mesuré ÷ attendu),
+4. décider (une zone n'est retenue que si l'excès revient). Les courbes montrent les mêmes valeurs le long de la
+ligne ; chaque zone Z1 à Z4 a sa fiche « pourquoi ».
 
 ### Les livrables
 
