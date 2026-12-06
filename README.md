@@ -50,7 +50,7 @@ Une carte des zones de voie à inspecter, explicable en une phrase, confirmée p
 ## La solution
 
 **Ouvrir le support :** double-cliquer sur `presentation/soutenance.html` (aucune connexion requise).
-Flèches pour naviguer, `P` pour imprimer.
+Flèches pour naviguer, `P` pour imprimer. Version PDF : `presentation/soutenance.pdf`.
 
 **Ouvrir le prototype « Rejouer la nuit » :** double-cliquer sur `presentation/demo.html` (un seul fichier,
 sans serveur ni réseau). On rejoue un vrai passage de la rame : en 3D, elle avance et tremble selon la vibration
@@ -66,7 +66,7 @@ ligne ; chaque zone Z1 à Z4 a sa fiche « pourquoi ».
 | Prétraitement (CSV bruts → une mesure par moteur × passage × tronçon) | `src/pw/alstom_prep.py` | étape 1 |
 | Étude statistique (V_rms, a_peak, D_rel, seuils, classement) | `src/pw/alstom_stats.py` | étape 2 |
 | Entraînement et évaluation du modèle IA | `src/pw/alstom_twin.py` | étape 3 |
-| Support de soutenance (10 slides) | `presentation/soutenance.html` | étape 4 |
+| Support de soutenance (10 slides) | `presentation/soutenance.html`, `presentation/soutenance.pdf` | étape 4 |
 | Notebook de l'étude statistique (formules, tableaux, figures) | `notebooks/analyse_statistique.ipynb` | étape 5 |
 | Prototype interactif « Rejouer la nuit » | `presentation/demo.html`, `src/pw/alstom_demo.py` | étape 6 |
 | Image Docker | `Dockerfile` | `make docker-build` |
