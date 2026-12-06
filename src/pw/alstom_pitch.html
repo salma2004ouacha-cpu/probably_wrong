@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soutenance Alstom — Probably Wrong</title>
+<style>
+/*__STYLE__*/
+/*__PITCH_STYLE_BEGIN__*/
+/* One light theme, whatever the system setting: dark ink on white, three solid colours. */
+:root, :root:not([data-theme="light"]){ color-scheme:light;
+  --plane:#ffffff; --surface:#ffffff; --ink:#111111; --ink2:#30353b; --grid:#e1e4e8; --axis:#7d848c;
+  --blue:#1f5fa8; --blue-dark:#123a6b; --blue-soft:#a9c3e2; --ref:#d1811f; --crit:#c2281f; --warn:#d1811f;
+  --good:#1e7a34; --good-ink:#1e7a34; --accent-bg:#f1f3f6; --crit-bg:#fbeceb; --zero:#eceef1; }
+.slide{padding:32px 48px 14px}
+.body{gap:22px} .row{gap:22px}
+.kicker{font-size:13px; letter-spacing:0; text-transform:none; color:var(--ink2); font-weight:600}
+h1,h2{padding-bottom:12px; border-bottom:2px solid var(--ink); margin-bottom:20px}
+h1{font-size:40px}
+.lead{color:var(--ink); font-size:17px; margin-bottom:12px}
+.card{border-color:#c9ced4; border-radius:4px; padding:18px 22px}
+.card h3{font-size:14.5px}
+.card p{color:var(--ink); font-size:14px}
+.card .kicker{font-size:12.5px; font-weight:700; color:var(--ink2)}
+.tile .l{color:var(--ink2); font-size:13.5px}
+.small{color:var(--ink2); font-size:12.5px}
+.foot{color:#868d95; font-size:11px; border-top:0; margin-top:8px; padding-top:0}
+th{color:var(--ink)}
+.sowhat{border-left:0; border-top:2px solid var(--ink); border-radius:0; padding:10px 14px}
+.sowhat b:first-child{color:var(--ink); text-transform:none; letter-spacing:0; font-size:13px}
+.sowhat.crit{border-top-color:var(--crit)} .sowhat.crit b:first-child{color:var(--crit)}
+.hyp{border:0; padding:0; font-style:italic; font-weight:400; font-size:12px; color:var(--ink2)}
+.hyp::before{content:"("} .hyp::after{content:")"}
+.btns button{border-radius:3px}
+.btns button[aria-pressed="true"]{background:var(--blue-dark); border-color:var(--blue-dark)}
+.tag{border-radius:3px}
+svg text{fill:var(--ink2); font-size:12px}
+.legend{color:var(--ink); font-size:12.5px}
+.nav{border-radius:3px; color:var(--ink2)} body.started .nav{display:none}
+.chip{display:inline-block; font-size:13px; padding:3px 9px; border-radius:3px; background:var(--accent-bg); border:1px solid #c9ced4; color:var(--ink); font-weight:600; margin:0 6px 6px 0}
+.chip.off{background:var(--surface); color:var(--ink2); font-weight:400; text-decoration:line-through}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; margin:6px 0 0} .kv b{white-space:nowrap}
+.flow{display:grid; grid-template-columns:1fr 28px 1fr 28px 1.25fr 28px 1fr; align-items:stretch; gap:0}
+.flow .arrow{display:flex; align-items:center; justify-content:center; color:var(--ink); font-size:22px}
+.flow .card h3{font-size:16px} .flow .card p{font-size:14px}
+.split2{display:flex; flex-direction:column; gap:10px}
+.tag.a{border-color:var(--ref); color:var(--ink)} .tag.b{border-color:var(--blue); color:var(--blue-dark)}
+tr.sel td{background:var(--accent-bg); font-weight:600}
+.time{font-variant-numeric:tabular-nums}
+table.dense{font-size:12.5px} table.dense td, table.dense th{padding:4px 7px} table.dense .small{font-size:11.5px}
+#notes{position:fixed; left:50%; transform:translateX(-50%); bottom:14px; width:min(920px,92vw); background:var(--ink); color:#fff;
+  border-radius:4px; padding:12px 16px; font-size:14px; line-height:1.5; display:none; z-index:20}
+#notes b{color:#fff}
+body.shownotes #notes{display:block}
+.fx{font-size:19px; padding:6px 0 4px; white-space:nowrap; color:var(--ink)}
+.fx math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math}
+.pipe{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0} .pipe .chip{margin:0; font-size:12.5px; padding:3px 7px} .pipe .ar{color:var(--ink)}
+.legend .sq{width:10px; height:10px; border-radius:2px; display:inline-block; margin-right:5px; vertical-align:-1px}
+@media (max-width:900px){ .flow{grid-template-columns:1fr} .flow .arrow{transform:rotate(90deg); height:24px} }
+#qa{position:fixed; inset:0; background:var(--surface); color:var(--ink); overflow:auto; padding:26px 48px 40px; display:none; z-index:30}
+body.showqa #qa{display:block}
+#qa h2{font-size:26px} #qa section{max-width:1180px; margin:0 auto 6px; scroll-margin-top:16px}
+#qa > h2{max-width:1180px; margin-left:auto; margin-right:auto}
+#qa h3{font-size:15px; margin:18px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--axis)}
+#qa dl{display:grid; grid-template-columns:1fr 1fr; gap:10px 32px; margin:0}
+#qa dt{font-weight:700; font-size:14.5px; grid-column:1} #qa dd{margin:0; font-size:14.5px; grid-column:2}
+@media print{ #notes,#qa{display:none!important} }
+.t3row{grid-template-columns:1.9fr 1fr}
+.t3card{padding:8px 10px}
+.t3d{height:186px; position:relative} .t3d canvas{display:block; width:100%; height:100%; cursor:grab; touch-action:none}
+.t3bar{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12.5px; color:var(--ink); margin-top:6px}
+.t3bar .btns button{font-size:12px; padding:3px 9px}
+.t3tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.t3tiles .tile{padding:10px 12px} .t3tiles .tile .n{font-size:30px} .t3tiles.c4{grid-template-columns:repeat(4,1fr)}
+.whys{display:flex; flex-direction:column; gap:10px}
+.why{display:grid; grid-template-columns:34px 1fr; gap:10px; align-items:start; padding:12px 14px}
+.why h3{margin:0 0 3px; font-size:16px} .why p{margin:0; font-size:14.5px; line-height:1.4}
+.why .wn{width:30px; height:30px; border-radius:50%; background:var(--blue-dark); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px}
+.rail{display:flex; align-items:center; gap:2px; font-size:11.5px; white-space:nowrap; margin-bottom:6px}
+.rail .p{font-weight:800; text-transform:uppercase; letter-spacing:.04em; padding:3px 7px; border-radius:3px; color:#868d95; border:1px solid transparent}
+.rail .p.done{color:var(--ink2)} .rail .p.on{background:var(--blue-dark); color:#fff}
+.rail .sep{color:#868d95; padding:0}
+.rail .st{padding:2px 4px; border-radius:3px; color:#868d95; font-weight:600; border:1px solid transparent}
+.rail .st.done{color:var(--ink2)} .rail .st.on{color:var(--blue-dark); border-color:var(--blue-dark); background:var(--accent-bg)}
+.promise .pk{font-size:24px; font-weight:800; color:var(--blue-dark)} .promise p{font-size:17px; line-height:1.45; margin:8px 0 10px}
+.quoi .value{font-size:25px; line-height:1.5; padding:8px 4px} .quoi .sowhat{font-size:17px}
+.promise .pf{font-size:14px; font-weight:700; color:var(--ink2); margin-top:8px}
+.promise .tile{padding:8px 10px} .promise .tile .n{font-size:24px} .promise .tile .l{font-size:12.5px}
+.l3d{height:330px; position:relative} .l3d.tall{height:390px} .l3d canvas{display:block; width:100%; height:100%; cursor:grab; touch-action:none}
+.l3bar{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12.5px; color:var(--ink); margin-top:6px}
+.l3bar .btns button{font-size:12px; padding:3px 9px}
+.l3bar .grad{display:inline-block; width:90px; height:10px; border-radius:2px; vertical-align:-1px; margin:0 5px}
+.big1{display:flex; flex-direction:column; align-items:center; justify-content:center; height:560px; text-align:center}
+.big1 .n{font-size:190px; font-weight:800; line-height:1; color:var(--crit); font-variant-numeric:tabular-nums; letter-spacing:-3px}
+.big1 .l{font-size:28px; color:var(--ink); margin-top:22px}
+.big1 .s{font-size:15px; color:var(--ink2); margin-top:12px}
+.value{font-size:23px; line-height:1.45; font-weight:600; color:var(--ink); margin:4px 0 0}
+.tests{display:grid; grid-template-columns:28px 1fr; gap:12px 10px; align-items:baseline; font-size:15.5px; margin-top:6px}
+.tests .k{font-weight:800; color:var(--blue-dark); font-variant-numeric:tabular-nums}
+.ranks td,.ranks th{font-size:14px; padding:5px 9px}
+.biz{display:grid; grid-template-columns:150px 1fr; gap:14px 16px; align-items:baseline; font-size:16px; line-height:1.45; margin-top:8px} .biz b{color:var(--blue-dark); font-size:16px}
+.demo-go{display:inline-block; font-size:19px; font-weight:700; padding:12px 24px; border-radius:4px; background:var(--blue-dark); color:#fff; text-decoration:none}
+.col3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
+.col3 .card h3{font-size:17px} .col3 ul{margin:6px 0 0 18px; padding:0; font-size:15px; line-height:1.5}
+@keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+body.anim .slide:not(.seen) .card, body.anim .slide:not(.seen) .sowhat{opacity:0}
+body.anim .slide.seen .card, body.anim .slide.seen .sowhat{animation:rise .55s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i, 0) * 90ms)}
+@media print{ body.anim .slide .card, body.anim .slide .sowhat{opacity:1!important; animation:none!important} }
+@media (prefers-reduced-motion: reduce){ body.anim .slide .card, body.anim .slide .sowhat{opacity:1!important; animation:none!important} }
+/*__PITCH_STYLE_END__*/
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<div id="tip" role="status"></div>
+<div class="nav">← → naviguer · P imprimer</div>
+<script>
+const D = /*__DATA__*/null;
+const R = D.report, RUN = D.run, P = R.profile, CFG = R.config, TW = D.twin, TRUN = D.twin_run;
+//__SHARED__
+//__PITCH_BEGIN__
+// ------------------------------------------------------------ pitch data
+const EX = R.expected_example || {units: {}};
+const exName = (zoneOf(EX.segment_id) || {}).name || pk(EX.pk_m);
+const exUnits = Object.keys(EX.units).sort((a, b) => EX.units[b].vrms_g.length - EX.units[a].vrms_g.length);
+const TP = TW.profile, twIdx = new Map(TP.segment_id.map((id, i) => [id, i]));
+for (const s of SEG) { const i = twIdx.get(s.id); s.z_twin = i == null ? null : TP.z[i]; s.flagged_twin = i == null ? false : TP.flagged[i]; s.excess_twin = i == null ? null : TP.excess_med[i]; }
+const TF = new Map((TW.flagged_twin || []).map(r => [r.segment_id, r]));
+const SELK = TW.selected, CMP = TW.comparison;
+const MODEL = {speed_curve: "Statistique : courbe de vitesse", twin_speed_only: "IA, vitesse seule", twin_all_inputs: "IA, toutes les entrées", twin_conditions: "IA, conditions de marche"};
+const pct = x => f((Math.exp(x) - 1) * 100) + " %";
+const VA = TW.validation, TE = TW.test, A = "speed_curve";
+const gain = 1 - TE[SELK].mae_g / TE[A].mae_g;
+const sit = Object.fromEntries(TW.situations.map(r => [r.situation, r]));
+const statWh = RUN.energy_kwh == null ? null : RUN.energy_kwh * 1000, twinWh = TRUN.energy_kwh == null ? null : TRUN.energy_kwh * 1000;
+const inputsUsed = TW.selected_features, allInputs = TW.features;
+const FN = {speed_kmh: "Vitesse", accel_train_ms2: "Accélération", curvature_per_km: "Courbure", dist_to_stop_m: "Distance à l'arrêt", direction: "Sens de marche", unit_code: "Moteur"};
+const crestRow = (R.crest || []).find(c => c.crest_q === CFG.crest_q) || {};
+const reg = k => R.regimes.find(r => r.regime === k) || {};
+// "seen by both trains" only with enough measurements from each
+const seenByBoth = p => bothTrains(p) && (p.n_obs_d1 || 0) >= CFG.n_min && (p.n_obs_d2 || 0) >= CFG.n_min;
+
+// ----------------------------------------------------------- pitch charts
+const REF = () => css("--ref"), BLUE = () => css("--blue");
+function splitStrip(el) {
+  const W = 620, H = 92, m = {l: 10, r: 10, t: 22, b: 28}, x0 = Math.floor(SEG[0].pk_m / 1000) * 1000, x1 = SEG[SEG.length - 1].pk_m + 20;
+  const x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Découpage de la ligne en blocs de 1 km">`;
+  const blocks = [...TW.split.dev_blocks, ...TW.split.test_blocks].sort((a, b) => a - b);
+  for (const b of blocks) { const test = TW.split.test_blocks.includes(b), a0 = Math.max(b * 1000, x0), a1 = Math.min(b * 1000 + 1000, x1);
+    s += `<rect x="${x(a0) + 1}" y="${m.t}" width="${x(a1) - x(a0) - 2}" height="${H - m.t - m.b}" rx="3" fill="${test ? css("--blue-dark") : css("--blue-soft")}"/>`;
+    if (test) s += `<text class="lbl" x="${(x(a0) + x(a1)) / 2}" y="${m.t - 6}" text-anchor="middle">test final</text>`; }
+  for (const st of STOPS) s += `<path d="M${x(st) - 4} ${H - m.b + 12}h8l-4 -7z" fill="${css("--ink2")}"/>`;
+  for (let v = Math.ceil(x0 / 2000) * 2000; v <= x1; v += 2000) s += `<text x="${x(v)}" y="${H - 4}" text-anchor="middle">${f(v / 1000)}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+function heat2d(el, h, label) {
+  const n = h.counts.length, W = 300, m = {l: 44, r: 8, t: 20, b: 36}, cs = (W - m.l - m.r) / n, H = m.t + n * cs + m.b;
+  const mx = Math.max(...h.counts.flat()), e = h.edges_g;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><text class="lbl" x="${m.l}" y="12">${esc(label)}</text>`;
+  h.counts.forEach((row, i) => row.forEach((c, j) => { if (!c) return;
+    s += `<rect x="${m.l + j * cs}" y="${m.t + (n - 1 - i) * cs}" width="${cs + .3}" height="${cs + .3}" fill="${ramp(Math.log1p(c) / Math.log1p(mx))}"/>`; }));
+  s += `<line x1="${m.l}" y1="${m.t + n * cs}" x2="${m.l + n * cs}" y2="${m.t}" stroke="${css("--crit")}" stroke-dasharray="4 3"/>`;
+  for (const k of [0, Math.round(n / 2), n]) { const v = e[k];
+    s += `<text x="${m.l + k * cs}" y="${m.t + n * cs + 13}" text-anchor="middle">${f(v, 2)}</text><text x="${m.l - 4}" y="${m.t + (n - k) * cs + 4}" text-anchor="end">${f(v, 2)}</text>`; }
+  s += `<text x="${m.l + n * cs}" y="${H - 4}" text-anchor="end">prédit (g, échelle log)</text><text x="${m.l}" y="${m.t - 1 + 0}" dy="-0" text-anchor="start" style="font-size:10px"> </text>`;
+  el.innerHTML = s + `</svg>`;
+}
+function barsGrouped(el, groups, series, o) {
+  // groups: [{label, values:[...]}]; series: [{label, color}]
+  const W = o.w || 300, H = o.h || 190, m = {l: 8, r: 8, t: 22, b: 30}, gw = (W - m.l - m.r) / groups.length, bw = Math.min(40, gw / (series.length + .6));
+  const ymax = o.max || Math.max(...groups.flatMap(g => g.values)) * 1.15;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}"><text class="lbl" x="${m.l}" y="12">${esc(o.label)}</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>`;
+  groups.forEach((g, i) => { const cx = m.l + (i + .5) * gw;
+    g.values.forEach((v, k) => { const x = cx + (k - series.length / 2) * (bw + 2) + 1, h = v / ymax * (H - m.t - m.b - 14);
+      s += `<path class="pt" data-g="${i}" data-k="${k}" d="M${x} ${H - m.b}v${-Math.max(h - 4, 0)}q0 -4 4 -4h${bw - 8}q4 0 4 4v${Math.max(h - 4, 0)}z" fill="${series[k].color}"/>`;
+      s += `<text x="${x + bw / 2}" y="${H - m.b - h - 4}" text-anchor="middle" style="font-size:10.5px">${o.fmt(v)}</text>`; });
+    s += `<text x="${cx}" y="${H - m.b + 15}" text-anchor="middle" class="lbl" style="font-weight:500">${esc(g.label)}</text>`; });
+  el.innerHTML = s + "</svg>";
+}
+function errHist(el) {
+  const v = TW.errors.validation, t = TW.errors.test, e = t.ratio_edges, n = t.share.length;
+  const W = 300, H = 190, m = {l: 8, r: 8, t: 22, b: 30}, cw = (W - m.l - m.r) / n, ymax = Math.max(...v.share, ...t.share) * 1.1;
+  const y = s => (H - m.b) - s / ymax * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribution des erreurs"><text class="lbl" x="${m.l}" y="12">Distribution des erreurs (mesuré ÷ prédit)</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>`;
+  t.share.forEach((sh, i) => { s += `<rect x="${m.l + i * cw + 1}" y="${y(sh)}" width="${cw - 2}" height="${H - m.b - y(sh)}" rx="2" fill="${BLUE()}"/>`; });
+  s += `<path d="${v.share.map((sh, i) => (i ? "L" : "M") + (m.l + (i + .5) * cw).toFixed(1) + " " + y(sh).toFixed(1)).join("")}" fill="none" stroke="${css("--ink")}" stroke-width="2"/>`;
+  const one = e.indexOf(1);
+  s += `<line x1="${m.l + one * cw}" x2="${m.l + one * cw}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--crit")}" stroke-dasharray="4 3"/>`;
+  for (const k of [0, one, n]) s += `<text x="${m.l + k * cw}" y="${H - m.b + 14}" text-anchor="middle">×${f(e[k], 2)}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+function situBars(el, rows) {
+  const W = 620, rh = 46, m = {l: 190, r: 110, t: 8}, H = m.t + rows.length * rh + 4, xmax = Math.max(...rows.flatMap(r => [r.a, r.b])) * 1.1;
+  const x = v => m.l + v / xmax * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Erreur médiane par situation">`;
+  rows.forEach((r, i) => { const yy = m.t + i * rh, gain = r.b < r.a * .95 ? "−" + f((1 - (Math.exp(r.b) - 1) / (Math.exp(r.a) - 1)) * 100) + " %" : "";
+    s += `<text x="${m.l - 10}" y="${yy + 21}" text-anchor="end" style="fill:${css("--ink")};font-size:13px">${esc(r.label)}</text>`;
+    [[r.a, REF()], [r.b, BLUE()]].forEach(([v, col], k) => { const y0 = yy + k * 17 + 4, w = x(v) - m.l;
+      s += `<path d="M${m.l} ${y0}h${Math.max(w - 3, 0)}q3 0 3 3v9q0 3 -3 3h${-Math.max(w - 3, 0)}z" fill="${col}"/><text x="${x(v) + 6}" y="${y0 + 12}" style="font-size:12px;fill:${css("--ink")}${k && gain ? ";font-weight:700" : ""}">${pct(v)}${k && gain ? " · IA " + gain : ""}</text>`; }); });
+  el.innerHTML = s + "</svg>";
+}
+
+//__PITCH_END__
+// ---------------------------------------------------------------- slides
+// The detailed pages are written first and become annexes (out of the 10-minute timing);
+// the timed pitch is written after them, so it can use every value they define. Render sorts.
+const slides = [];
+let ANNEX = true;
+const S = (o) => slides.push(Object.assign(o, {annex: ANNEX}));
+// The jury's staircase, shown on every timed slide: 3 whys, then what, then how (step by step).
+const PARTS = ["Pourquoi", "Quoi", "Comment"];
+const STEPS = ["Observation", "Interprétation", "Hypothèse", "Décisions", "Expérimentation", "Résultat", "Démonstration", "Validation", "Limites", "Perspectives"];
+const rail = ({p, st = []}) => `<nav class="rail" aria-label="Où nous en sommes">${PARTS.map((n, k) => `<span class="p ${k < p ? "done" : k === p ? "on" : ""}">${k + 1}. ${n}</span>`).join('<span class="sep">›</span>')}<span class="sep">:</span>${STEPS.map((n, k) => `<span class="st ${p === 2 && st.includes(k) ? "on" : p === 2 && k < Math.min(...st) ? "done" : ""}">${n}</span>`).join('<span class="sep">›</span>')}</nav>`;
+const tile = (n, l) => `<div class="card tile"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+const span = z => `${pk(z.pk_from_m)} → ${f(z.pk_to_m / 1000, 2)}`;
+const legendAB = `<div class="legend"><span><i class="sq" style="background:var(--ref)"></i>Statistique</span><span><i class="sq" style="background:var(--blue)"></i>IA</span></div>`;
+const PREP = D.prep || {}, PF = PREP.files || [], COV = R.coverage || {trains: {}}, FUN = R.flag_funnel || [], crest = R.crest || [], sm = RB.summary;
+const DH = R.drel_heat || {units: [], drel_g2s: [], pk_m: [], segment_id: [], segments_g2s: {}};
+const zoneM = ZONES.reduce((a, z) => a + z.pk_to_m - z.pk_from_m, 0);
+const fx = h => `<div class="fx"><math displaystyle="true">${h}</math></div>`;
+const mi = s => `<mi>${s}</mi>`, mn = s => `<mn>${s}</mn>`, mo = s => `<mo>${s}</mo>`, mt = s => `<mtext>${s}</mtext>`, mrow = (...a) => `<mrow>${a.join("")}</mrow>`;
+const msub = (a, b) => `<msub>${a}${b}</msub>`, msup = (a, b) => `<msup>${a}${b}</msup>`, mss = (a, b, c) => `<msubsup>${a}${b}${c}</msubsup>`;
+const mfrac = (a, b) => `<mfrac>${a}${b}</mfrac>`, msqrt = (...a) => `<msqrt>${a.join("")}</msqrt>`, munder = (a, b) => `<munder>${a}${b}</munder>`;
+const bar = `<mo stretchy="false">|</mo>`;
+const par = (...a) => mrow(mo("("), ...a, mo(")")), sumI = `<munderover>${mo("∑")}${mrow(mi("i"), mo("="), mn(1))}${mi("n")}</munderover>`;
+const yi = msub(mi("y"), mi("i")), yhat = msub(`<mover accent="true">${mi("y")}${mo("^")}</mover>`, mi("i")), ybar = `<mover accent="true">${mi("y")}${mo("¯")}</mover>`;
+const sq3 = a => msqrt(...["x", "y", "z"].map((k, i) => (i ? mo("+") : "") + mss(a, mi(k), mn(2))));
+const FX = {
+  vrms: mrow(msub(mi("V"), mt("rms")), mo("="), sq3(mt("RMS"))),
+  apeak: mrow(msub(mi("a"), mt("peak")), mo("="), munder(mo("max"), mi("i")), sq3(mi("a"))),
+  drel: mrow(msub(mi("D"), mt("rel")), mo("="), munder(mo("∑"), mi("j")), msub(mi("R"), mi("j")), msup(par(mfrac(msub(mi("a"), mrow(mt("RMS"), mo(","), mi("j"))), mi("g"))), mn(2)), mi("Δ"), msub(mi("t"), mi("j"))),
+  excess: mrow(mi("E"), mo("="), mfrac(mrow(msub(mi("V"), mt("rms")), mt("\u00a0mesuré")), mrow(msub(mi("V"), mt("rms")), mt("\u00a0habituel")))),
+  z: mrow(mi("z"), mo("="), mfrac(mrow(msub(mi("E"), mt("tronçon")), mo("−"), msub(mi("E"), mt("ligne"))), mt("dispersion"))),
+  mae: mrow(mt("MAE"), mo("="), mfrac(mn(1), mi("n")), sumI, bar, yi, mo("−"), yhat, bar),
+  rmse: mrow(mt("RMSE"), mo("="), msqrt(mfrac(mn(1), mi("n")), sumI, msup(par(yi, mo("−"), yhat), mn(2)))),
+  r2: mrow(msup(mi("R"), mn(2)), mo("="), mn(1), mo("−"), mfrac(mrow(mo("∑"), msup(par(yi, mo("−"), yhat), mn(2))), mrow(mo("∑"), msup(par(yi, mo("−"), ybar), mn(2))))),
+};
+const mg = v => f(v * 1000, 1);
+const names = ks => ks.map(k => FN[k] || k).join(", ");
+const inputsKV = short => `<div class="kv"><b>Gardées</b><span>${names(inputsUsed)}</span><b>Retirées après test</b><span>${names(allInputs.filter(k => !inputsUsed.includes(k)))}</span>${short ? "" : `<b>Interdites par le sujet</b><span>Gyroscope, thermocouples</span>`}</div>`;
+const pipe = a => `<div class="pipe">${a.map(t => `<span class="chip">${t}</span>`).join(`<span class="ar">→</span>`)}</div>`;
+
+// ---------------------------------------------------------------- charts of this deck
+// Horizontal bars, one row per item; hover gives the row's own note.
+function rowBars(el, rows, o = {}) {
+  const W = o.w || 560, rh = o.rh || 30, m = {l: o.l || 220, r: o.r || 70, t: 4}, H = m.t + rows.length * rh + (o.note ? 16 : 2);
+  const top = o.max || Math.max(...rows.map(r => r.v)), sc = v => o.log ? Math.log10(1 + v) / Math.log10(1 + top) : v / top;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}">`;
+  rows.forEach((r, i) => { const yy = m.t + i * rh + 4, w = Math.max(sc(r.v) * (W - m.l - m.r), 3), bh = rh - 12;
+    s += `<text x="${m.l - 10}" y="${yy + bh / 2 + 4}" text-anchor="end" style="fill:${css("--ink")};font-size:12.5px${r.bold ? ";font-weight:700" : ""}">${esc(r.label)}</text>`;
+    s += `<path class="pt" data-i="${i}" d="M${m.l} ${yy}h${Math.max(w - 4, 0)}q4 0 4 4v${bh - 8}q0 4 -4 4h${-Math.max(w - 4, 0)}z" fill="${r.color || css("--blue")}"/><text class="lbl" x="${m.l + w + 8}" y="${yy + bh / 2 + 4}">${(o.fmt || f)(r.v)}</text>`; });
+  if (o.note) s += `<text x="${W - 4}" y="${H - 2}" text-anchor="end">${esc(o.note)}</text>`;
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { const r = rows[+c.dataset.i]; if (!r.tip) return;
+    c.addEventListener("mousemove", ev => showTip(ev, r.tip)); c.addEventListener("mouseleave", hideTip); });
+}
+// One indicator along the line, small: where it is high, with our zones in red.
+function spark(el, key, o) {
+  const W = o.w || 380, H = o.h || 128, m = {l: 8, r: 8, t: 14, b: 20};
+  const data = SEG.filter(s => s[key] != null && s.n_obs >= CFG.n_min), x0 = SEG[0].pk_m, x1 = SEG[SEG.length - 1].pk_m + 20;
+  const top = Math.max(...data.map(s => s[key])) * 1.08, x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), y = v => H - m.b - v / top * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)} le long de la ligne">`, d = "", prev = null;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>`;
+  for (const p of data) { d += (prev != null && p.pk_m - prev <= 40 ? "L" : "M") + x(p.pk_m + 10).toFixed(1) + " " + y(p[key]).toFixed(1); prev = p.pk_m; }
+  s += `<path d="${d}" fill="none" stroke="${css("--blue")}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  for (const p of data.filter(p => p.flagged)) s += `<circle cx="${x(p.pk_m + 10)}" cy="${y(p[key])}" r="4.5" fill="${css("--crit")}" stroke="${css("--surface")}" stroke-width="1.5"/>`;
+  s += `<text x="${m.l}" y="${H - 5}">ouest</text><text x="${W - m.r}" y="${H - 5}" text-anchor="end">est · ${f(lineKm, 1)} km</text><text x="${m.l}" y="10">max ${f(top / 1.08, o.d)} ${o.unit}</text>`;
+  s += `<line id="ch" y1="${m.t}" y2="${H - m.b}" stroke="${css("--ink2")}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), ch = svg.querySelector("#ch");
+  svg.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(), v = x0 + ((ev.clientX - r.left) / r.width * W - m.l) / (W - m.l - m.r) * (x1 - x0);
+    let b = data[0]; for (const p of data) if (Math.abs(p.pk_m + 10 - v) < Math.abs(b.pk_m + 10 - v)) b = p;
+    ch.setAttribute("x1", x(b.pk_m + 10)); ch.setAttribute("x2", x(b.pk_m + 10)); ch.setAttribute("visibility", "visible");
+    const z = zoneOf(b.id); showTip(ev, `<b>${pk(b.pk_m)}</b>${z ? " · " + z.name : ""}<br>${esc(o.label)} : ${f(b[key], o.d)} ${o.unit}<br>${f(b.speed_med_kmh)} km/h`); });
+  svg.addEventListener("mouseleave", () => { ch.setAttribute("visibility", "hidden"); hideTip(); });
+}
+// Usual Vrms against speed, one curve per motor: speed drives the level, and motors differ.
+const CURVES = Object.entries(R.speed_curves || {}).map(([u, c]) => ({u, v: c.x.map(Math.exp), y: c.y.map(Math.exp)}));
+const curveAt = (c, v) => { if (v <= c.v[0]) return c.y[0]; for (let k = 1; k < c.v.length; k++) if (v <= c.v[k]) return c.y[k - 1] + (c.y[k] - c.y[k - 1]) * (v - c.v[k - 1]) / (c.v[k] - c.v[k - 1]); return c.y[c.y.length - 1]; };
+const V60 = CURVES.map(c => curveAt(c, 60)), spread60 = V60.length ? Math.max(...V60) / Math.min(...V60) : null;
+function speedCurves(el) {
+  const W = 560, H = 226, m = {l: 44, r: 12, t: 14, b: 34}, x0 = 25, x1 = 90, y1 = Math.ceil(Math.max(...CURVES.flatMap(c => c.y)) * 10) / 10;
+  const x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), y = v => H - m.b - v / y1 * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vrms habituel selon la vitesse, par moteur">`;
+  for (let v = 0; v <= y1 + 1e-9; v += .1) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${f(v, 1)}</text>`;
+  for (let v = 30; v <= x1; v += 10) s += `<text x="${x(v)}" y="${H - m.b + 15}" text-anchor="middle">${v}</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/><text x="${W - m.r}" y="${H - 3}" text-anchor="end">vitesse du train (km/h)</text><text x="${m.l}" y="10">V_rms habituel (g)</text>`;
+  s += `<line x1="${x(60)}" x2="${x(60)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--ink2")}" stroke-dasharray="4 4"/>`;
+  CURVES.forEach((c, i) => { const d = c.v.map((v, k) => (k ? "L" : "M") + x(Math.max(x0, v)).toFixed(1) + " " + y(c.y[k]).toFixed(1)).join("");
+    s += `<path d="${d}" fill="none" stroke="${c.u.startsWith("D1") ? css("--ref") : css("--blue")}" stroke-width="2" stroke-linejoin="round"/><path class="pt" data-i="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="12"/>`; });
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(p => { const c = CURVES[+p.dataset.i];
+    p.addEventListener("mousemove", ev => showTip(ev, `<b>Moteur ${esc(unitShort(c.u))}</b><br>à 60 km/h : ${f(curveAt(c, 60), 3)} g`)); p.addEventListener("mouseleave", hideTip); });
+}
+// Correlations worth showing, one dot per motor (or per pair of motors): what drives the level
+// (speed), what does not (logger temperature, a control only), and how far two motors agree.
+const RHO = units.map(u => MQ[u].spearman_speed).filter(v => v != null), R2C = units.map(u => MQ[u].r2_curve), R2P = units.map(u => MQ[u].r2_power);
+const TEMP = Object.values(R.temperature || {}).map(q => q.spearman_r_temperature), PAIRS = Object.entries(R.sensor_agreement || {}).filter(([k]) => k.includes("~")).map(([, v]) => v);
+function corrStrip(el) {
+  const rows = [{label: "Vitesse ↔ V_rms", v: RHO, note: "Spearman, un point par moteur"}, {label: "Température ↔ excès E", v: TEMP, note: "Spearman, un point par moteur"}, {label: "Moteur ↔ moteur (excès E)", v: PAIRS, note: "Pearson, un point par paire de moteurs du même train"}].filter(r => r.v.length);
+  const lo = -.25, W = 560, rh = 27, m = {l: 176, r: 96, t: 4, b: 18}, H = m.t + rows.length * rh + m.b, x = v => m.l + (Math.max(lo, Math.min(1, v)) - lo) / (1 - lo) * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corrélations entre grandeurs">`;
+  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${css(v ? "--grid" : "--axis")}"/><text x="${x(v)}" y="${H - 4}" text-anchor="middle">${f(v, 2)}</text>`;
+  rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+    s += `<text x="${m.l - 12}" y="${y + 4}" text-anchor="end" style="fill:${css("--ink")};font-size:12.5px;font-weight:600">${r.label}</text>`;
+    r.v.forEach((v, k) => { s += `<circle class="pt" data-k="${k}" data-r="${i}" cx="${x(v)}" cy="${y}" r="5" fill="${css("--blue")}" stroke="${css("--surface")}" stroke-width="1.5"/>`; });
+    s += `<text class="lbl" x="${W - m.r + 12}" y="${y + 4}">médiane ${f(med(r.v), 2)}</text>`; });
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { const r = rows[+c.dataset.r];
+    c.addEventListener("mousemove", ev => showTip(ev, `<b>${r.label}</b><br>corrélation : ${f(r.v[+c.dataset.k], 2)}<br>${r.note}`)); c.addEventListener("mouseleave", hideTip); });
+}
+// Which stretch of line each campaign covers.
+const trainOf = d => { const k = (PF.find(q => q.dataset === +d) || {}).key || "", t = k.match(/\.T(\d)-([A-Z0-9]+)-/); return t ? `train ${t[1]}, voiture ${t[2]}` : ""; };
+function covStrip(el) {
+  const W = 560, H = 112, m = {l: 8, r: 8}, x0 = Math.floor(SEG[0].pk_m / 1000) * 1000, x1 = Math.ceil((SEG[SEG.length - 1].pk_m + 20) / 1000) * 1000, x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Portion de ligne couverte par chaque campagne">`;
+  Object.keys(COV.trains).sort().reverse().forEach((k, i) => { const t = COV.trains[k], y = 18 + i * 36, dark = i === 0;
+    s += `<text class="lbl" x="${x(t.pk_from_m)}" y="${y - 5}">Campagne ${k} (${trainOf(k)}) · ${f(t.n_passes)} passages</text>`;
+    s += `<rect x="${x(t.pk_from_m)}" y="${y}" width="${x(t.pk_to_m + 20) - x(t.pk_from_m)}" height="14" rx="2" fill="${dark ? css("--blue") : css("--ref")}"/>`; });
+  for (const z of ZONES) s += `<line x1="${x(z.peak.pk_m)}" x2="${x(z.peak.pk_m)}" y1="14" y2="80" stroke="${css("--crit")}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  for (let v = x0; v <= x1; v += 2000) s += `<text x="${x(v)}" y="${H - 16}" text-anchor="middle">${f(v / 1000)}</text>`;
+  s += `<text x="${W - m.r}" y="${H - 2}" text-anchor="end">position sur la ligne (km) · pointillés rouges : les zones signalées</text>`;
+  el.innerHTML = s + "</svg>";
+}
+// Score of each 20 m segment by both methods.
+function zScatter(el) {
+  const W = 560, H = 330, m = {l: 46, r: 14, t: 16, b: 40};
+  const pts = TP.segment_id.map((id, i) => ({id, a: TP.z_stat[i], b: TP.z[i], both: TP.flagged_stat[i] && TP.flagged[i], pk: TP.pk_m[i], n: TP.n_obs[i]})).filter(p => p.a != null && p.b != null && p.n >= CFG.n_min);
+  const lo = -4, hi = Math.ceil(Math.max(...pts.flatMap(p => [p.a, p.b])) / 2) * 2, cl = v => Math.max(lo, Math.min(hi, v));
+  const x = v => m.l + (cl(v) - lo) / (hi - lo) * (W - m.l - m.r), y = v => H - m.b - (cl(v) - lo) / (hi - lo) * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score de chaque tronçon par les deux méthodes">`;
+  for (let v = lo; v <= hi; v += 4) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text><text x="${x(v)}" y="${H - m.b + 15}" text-anchor="middle">${v}</text>`;
+  s += `<line x1="${x(lo)}" y1="${y(lo)}" x2="${x(hi)}" y2="${y(hi)}" stroke="${css("--axis")}"/>`;
+  s += `<line x1="${x(CFG.z_star)}" x2="${x(CFG.z_star)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--ink2")}" stroke-dasharray="6 4"/><line x1="${m.l}" x2="${W - m.r}" y1="${y(CFG.z_star)}" y2="${y(CFG.z_star)}" stroke="${css("--ink2")}" stroke-dasharray="6 4"/><text x="${W - m.r}" y="${y(CFG.z_star) - 5}" text-anchor="end">seuil ${CFG.z_star}</text>`;
+  s += `<text x="${W - m.r}" y="${H - 5}" text-anchor="end">score z · statistique</text><text x="${m.l}" y="11">score z · IA</text>`;
+  for (const p of pts.filter(p => !p.both)) s += `<circle class="pt" data-id="${p.id}" cx="${x(p.a)}" cy="${y(p.b)}" r="3.5" fill="${css("--blue-soft")}" stroke="${css("--blue")}" stroke-width="1"/>`;
+  for (const p of pts.filter(p => p.both)) { const z = zoneOf(p.id);
+    s += `<circle class="pt" data-id="${p.id}" cx="${x(p.a)}" cy="${y(p.b)}" r="6" fill="${css("--crit")}" stroke="${css("--surface")}" stroke-width="2"/><text class="lbl" x="${x(p.a) - 10}" y="${y(p.b) + 4}" text-anchor="end">${z ? z.name : ""}</text>`; }
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { const p = pts.find(q => q.id === +c.dataset.id);
+    c.addEventListener("mousemove", ev => showTip(ev, `<b>${pk(p.pk)}</b>${p.both ? " · signalé par les deux" : ""}<br>Statistique : z = ${f(p.a, 1)}<br>IA : z = ${f(p.b, 1)}`)); c.addEventListener("mouseleave", hideTip); });
+}
+// D_rel of the subject (g2.s) along the line: the segment, then each motor.
+const dCap = (() => { const v = (DH.segments_g2s || {}).max || 1, p = Math.pow(10, Math.floor(Math.log10(v))); return [5, 2, 1].map(k => k * p).find(k => k <= v); })();
+// solid colour, pale to dark blue: readable on a projector, no transparency
+const dCol = v => { if (!(v > 0)) return css("--surface"); const u = .15 + .85 * Math.sqrt(Math.min(v, dCap) / dCap), a = [0xc4, 0xd9, 0xf1], b = [0x0f, 0x2f, 0x57];
+  return "rgb(" + a.map((c, k) => Math.round(c + (b[k] - c) * u)).join(",") + ")"; };
+function drelMap(el) {
+  const rows = [{label: "Tronçon", v: DH.segment_id.map(id => { const p = SEG.find(q => q.id === id); return p && p.n_obs >= CFG.n_min ? p.drel_g2s : null; })},
+    ...DH.units.map((u, i) => ({label: "Moteur " + unitShort(u), v: DH.drel_g2s[i]}))];
+  const W = 1180, rh = 17, gap = 6, m = {l: 116, r: 16, t: 26, b: 38}, H = m.t + rows.length * rh + gap + m.b;
+  const x0 = SEG[0].pk_m, x1 = SEG[SEG.length - 1].pk_m + 20, x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), ry = i => m.t + i * rh + (i ? gap : 0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="D_rel par moteur le long de la ligne">`;
+  rows.forEach((r, i) => { s += `<text x="${m.l - 8}" y="${ry(i) + 13}" text-anchor="end" style="fill:${css("--ink")};font-size:11.5px;${i ? "" : "font-weight:700"}">${esc(r.label)}</text><rect x="${m.l}" y="${ry(i)}" width="${W - m.l - m.r}" height="${rh - 2}" fill="${css("--zero")}" stroke="${css("--axis")}" stroke-width=".5"/>`;
+    for (const hot of [false, true]) r.v.forEach((v, j) => { if (v == null || (v >= dCap / 8) !== hot) return; const p = DH.pk_m[j], w = x(p + 20) - x(p), ww = hot ? Math.max(w, 4) : w + .4;
+      s += `<rect x="${(x(p) + (w - ww) / 2).toFixed(1)}" y="${ry(i)}" width="${ww.toFixed(1)}" height="${rh - 2}" fill="${dCol(v)}"/>`; }); });
+  [...ZONES].sort((a, b) => a.pk_from_m - b.pk_from_m).forEach((z, k, all) => { const a = x(z.pk_from_m), b = x(z.pk_to_m), near = k && a - x(all[k - 1].pk_to_m) < 24;
+    s += `<path d="M${a} ${m.t - 4}v-5h${Math.max(b - a, 3)}v5" fill="none" stroke="${css("--crit")}" stroke-width="2"/><text class="lbl" x="${near ? b + 4 : a - 4}" y="${m.t - 8}" text-anchor="${near ? "start" : "end"}" style="fill:${css("--crit")}">${z.name}</text>`; });
+  const yb = ry(rows.length - 1) + rh;
+  for (const st of STOPS) s += `<path d="M${x(st) - 4} ${yb + 24}h8l-4 -7z" fill="${css("--ink2")}"/>`;
+  s += axisX(x, yb, x0, x1) + `<text x="${W - m.r}" y="${H - 2}" text-anchor="end">position sur la ligne (km) · ▲ station</text>`;
+  el.innerHTML = s + "</svg>";
+  const svg = el.querySelector("svg");
+  svg.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, py = (ev.clientY - r.top) / r.height * H;
+    const i = rows.findIndex((_, k) => py >= ry(k) && py < ry(k) + rh), pv = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0), j = DH.pk_m.findIndex(p => pv >= p && pv < p + 20);
+    if (i < 0 || j < 0 || px < m.l) return hideTip();
+    const v = rows[i].v[j], z = ZONES.find(q => DH.pk_m[j] >= q.pk_from_m && DH.pk_m[j] < q.pk_to_m);
+    showTip(ev, `<b>${pk(DH.pk_m[j])}</b>${z ? " · " + z.name : ""}<br>${esc(rows[i].label)}<br>${v == null ? "pas de mesure" : "D_rel : " + f(v, 3) + " g²·s"}`); });
+  svg.addEventListener("mouseleave", hideTip);
+}
+
+// The train in 3D, for context. Plain canvas, no library: the deck stays one offline file.
+// It draws once at load (print, PDF), sways for a few seconds when first seen, then only redraws on drag.
+const rgbOf = c => { c = String(c).trim(); if (c[0] === "#") { const h = c.length === 4 ? c.slice(1).split("").map(x => x + x).join("") : c.slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  return (c.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+function train3d(host, bar) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const mean = p => [0, 1, 2].map(i => p.reduce((s, q) => s + q[i], 0) / p.length);
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Rame en 3D, les moteurs équipés d'un capteur sont en couleur"); host.appendChild(cv);
+  const COL = {D1: css("--ref"), D2: css("--blue")}, INK = css("--ink"), INK2 = css("--ink2");
+  // which motors carry a sensor, read from the raw file keys, e.g. "D1.T2-M1-B1-TM2"
+  const INST = {};
+  PF.forEach(q => { const m = String(q.key || "").match(/^(D\d)\.T(\d)-([A-Z0-9]+)-(B\d)-(TM\d)/); if (m) INST[`${m[3]}-${m[4]}-${m[5]}`] = {ds: m[1], train: m[2], car: m[3]}; });
+  // composition of the train as drawn in the team's atlas: 5 cars, two motors per motorised bogie
+  const CARS = [{n: "DM1", b: ["B1", "B2"], m: ["TM1", "TM2"], nose: -1}, {n: "M1", b: ["B1", "B2"], m: ["TM1", "TM2"]}, {n: "T", b: ["B", "B"], m: null},
+    {n: "M2", b: ["B2", "B1"], m: ["TM2", "TM1"]}, {n: "DM2", b: ["B2", "B1"], m: ["TM2", "TM1"], nose: 1}];
+  const PITCH = 15.9, LEN = 15.2, W = 2.7, G = {rail: rgbOf("#8d97a4"), sl: rgbOf("#cfc7bb"), frame: rgbOf("#59616b"), wheel: rgbOf("#30353c"), motor: rgbOf("#b3bbc5"), body: rgbOf("#b9c0c8"), box: rgbOf("#ffffff")};
+  const F = [], motors = [], cars = [];
+  const solid = (polys, ctr, rgb, a = 1, edge = null, cull = true) => polys.forEach(p => { let n = norm(cross(sub(p[1], p[0]), sub(p[2], p[0]))); const c = mean(p);
+    if (dot(n, sub(c, ctr)) < 0) n = n.map(x => -x); F.push({p, n, c, rgb, a, edge, cull}); });
+  const box = (cx, cy, cz, sx, sy, sz, rgb) => { const X = [cx - sx / 2, cx + sx / 2], Y = [cy - sy / 2, cy + sy / 2], Z = [cz - sz / 2, cz + sz / 2], P = (i, j, k) => [X[i], Y[j], Z[k]];
+    solid([[P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0)], [P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)], [P(0, 0, 0), P(0, 1, 0), P(0, 1, 1), P(0, 0, 1)],
+      [P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)], [P(0, 0, 0), P(1, 0, 0), P(1, 0, 1), P(0, 0, 1)], [P(0, 1, 0), P(1, 1, 0), P(1, 1, 1), P(0, 1, 1)]], [cx, cy, cz], rgb); };
+  const cylZ = (cx, cy, cz, r, len, k, rgb) => { const ring = z => Array.from({length: k}, (_, i) => [cx + r * Math.cos(2 * Math.PI * i / k), cy + r * Math.sin(2 * Math.PI * i / k), z]);
+    const a = ring(cz - len / 2), b = ring(cz + len / 2), polys = [a, b]; for (let i = 0; i < k; i++) { const j = (i + 1) % k; polys.push([a[i], a[j], b[j], b[i]]); } solid(polys, [cx, cy, cz], rgb); };
+  const prismZ = (prof, ctr, rgb, a, edge) => { const A = prof.map(([x, y]) => [x, y, -W / 2]), B = prof.map(([x, y]) => [x, y, W / 2]), polys = [A, B];
+    prof.forEach((_, i) => { const j = (i + 1) % prof.length; polys.push([A[i], A[j], B[j], B[i]]); }); solid(polys, ctr, rgb, a, edge, false); };
+  box(0, -.08, .7175, 84, .16, .08, G.rail); box(0, -.08, -.7175, 84, .16, .08, G.rail);
+  for (let i = 0; i < 120; i++) box(-41.65 + i * .7, -.22, 0, .24, .12, 2.5, G.sl);
+  CARS.forEach((c, i) => { const cx = (i - 2) * PITCH, x0 = cx - LEN / 2, x1 = cx + LEN / 2, y0 = 1, y1 = 3.55, nz = 1.9;
+    const prof = c.nose < 0 ? [[x0 + .25, y0], [x1, y0], [x1, y1], [x0 + nz, y1], [x0, y0 + 1.1]] : c.nose > 0 ? [[x0, y0], [x1 - .25, y0], [x1, y0 + 1.1], [x1 - nz, y1], [x0, y1]] : [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    prismZ(prof, [cx, (y0 + y1) / 2, 0], G.body, .16, css("--axis")); cars.push({n: c.n, cx});
+    c.b.forEach((bn, j) => { const bx = cx + (j ? 5 : -5);
+      box(bx, .62, 1.02, 3.3, .2, .14, G.frame); box(bx, .62, -1.02, 3.3, .2, .14, G.frame); box(bx, .62, 0, .5, .22, 2.1, G.frame);
+      [-1, 1].forEach((sgn, q) => { const ax = bx + sgn * 1.1; cylZ(ax, .42, .7175, .42, .13, 14, G.wheel); cylZ(ax, .42, -.7175, .42, .13, 14, G.wheel); box(ax, .42, 0, .1, .1, 1.6, G.wheel);
+        if (!c.m) return; const key = `${c.n}-${bn}-${c.m[q]}`, I = INST[key], mx = bx + sgn * .5;
+        cylZ(mx, .46, -.12, .27, .82, 12, I ? rgbOf(COL[I.ds]) : G.motor);
+        if (I) { box(mx, .78, -.12, .16, .08, .16, G.box); motors.push({p: [mx, .82, -.12], name: `${bn}-${c.m[q]}`, I, cx, bx, q}); } }); }); });
+  // views: whole train, one per car with sensors, and the bogie carrying the most sensors
+  const byCar = {}; motors.forEach(m => (byCar[m.I.car] = byCar[m.I.car] || []).push(m));
+  const byBog = {}; motors.forEach(m => (byBog[m.I.car + m.bx] = byBog[m.I.car + m.bx] || []).push(m));
+  const bog = Object.values(byBog).sort((a, b) => b.length - a.length || b[0].I.ds.localeCompare(a[0].I.ds))[0];
+  const VIEWS = [{k: "rame", l: "Rame", t: [0, 2.2, 0], span: 76, yaw: -.32, pitch: .28}];
+  Object.entries(byCar).sort((a, b) => a[1][0].I.ds.localeCompare(b[1][0].I.ds)).forEach(([car, ms]) => VIEWS.push({k: car, l: "Voiture " + car, t: [ms[0].cx, 2.2, 0], span: 18, yaw: -.5, pitch: .26}));
+  if (bog) VIEWS.push({k: "bogie", l: "Bogie", t: [bog[0].bx, .95, 0], span: 7.6, yaw: -.7, pitch: .36});
+  let cam = Object.assign({}, VIEWS[0], {t: VIEWS[0].t.slice()}), tw = null, Wd = 0, Hd = 0, dpr = 1, vis = false, drag = null, sway0 = -1, swayStop = reduced, raf = 0;
+  const LIGHT = norm([.35, .9, .45]), SWAY_MS = 9000;
+  const swayLive = t => !swayStop && sway0 >= 0 && t - sway0 < SWAY_MS, swayAt = t => swayLive(t) ? .2 * Math.sin((t - sway0) / 1500) * (1 - (t - sway0) / SWAY_MS) : 0;
+  const label = (x, y, txt, col, weight = 600) => { ctx.font = `${weight} 12px system-ui,-apple-system,"Segoe UI",sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff"; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); };
+  function draw(now) {
+    if (!Wd || !Hd) return;
+    if (tw) { const k = Math.min(1, (now - tw.s) / 750), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      for (const q of ["span", "yaw", "pitch"]) cam[q] = tw.a[q] + (tw.b[q] - tw.a[q]) * e; cam.t = tw.a.t.map((v, i) => v + (tw.b.t[i] - v) * e); if (k >= 1) tw = null; }
+    const foc = Hd / (2 * Math.tan(.2)), dist = cam.span * foc / (Wd * .9), yaw = cam.yaw + swayAt(now), cp = Math.cos(cam.pitch);
+    const eye = [cam.t[0] + dist * cp * Math.sin(yaw), cam.t[1] + dist * Math.sin(cam.pitch), cam.t[2] + dist * cp * Math.cos(yaw)];
+    const fw = norm(sub(cam.t, eye)), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw);
+    const P = q => { const v = sub(q, eye), z = dot(v, fw); return [Wd / 2 + dot(v, rt) * foc / z, Hd / 2 - dot(v, up) * foc / z, z]; };
+    const list = [];
+    for (const fc of F) { const facing = dot(fc.n, sub(eye, fc.c)) > 0; if (fc.cull && !facing) continue; const pts = fc.p.map(P); if (pts.some(p => p[2] < .2)) continue; list.push({fc, pts, facing, z: dot(sub(fc.c, eye), fw)}); }
+    list.sort((a, b) => b.z - a.z);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wd, Hd); ctx.lineJoin = "round";
+    for (const {fc, pts, facing} of list) { const k = .56 + .44 * Math.max(0, facing ? dot(fc.n, LIGHT) : -dot(fc.n, LIGHT));
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      ctx.fillStyle = `rgba(${fc.rgb.map(c => Math.round(c * k)).join(",")},${fc.a})`; ctx.fill();
+      if (fc.edge) { ctx.strokeStyle = fc.edge; ctx.lineWidth = .7; ctx.stroke(); } else { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .6; ctx.stroke(); } }
+    // labels: by car from afar, by motor up close
+    if (cam.span > 35) {
+      cars.forEach(c => { const p = P([c.cx, -.3, 1.6]); if (p[2] > 0) label(p[0], p[1] + 14, c.n, INK2, 500); });
+      Object.values(byCar).forEach(ms => { const I = ms[0].I, col = COL[I.ds], top = P([ms[0].cx, 5.6, 0]);
+        ms.forEach(m => { const a = P(m.p); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(top[0], top[1] + 4); ctx.stroke(); });
+        label(top[0], top[1], `Campagne ${I.ds.slice(1)} · rame ${I.train} · ${ms.length} moteurs`, col, 700); });
+    } else {
+      const near = cam.span <= 8; motors.forEach(m => { if (Math.abs(m.p[0] - cam.t[0]) > (near ? 2.6 : 9)) return; const col = COL[m.I.ds], a = P(m.p), b = P([m.p[0], m.p[1] + (near ? .45 + m.q * .3 : 1.9 + m.q * .5), m.p[2]]);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1] + 4); ctx.stroke(); label(b[0], b[1], m.name, col, 700); });
+      if (near && bog) { const bx = bog[0].bx, parts = [[[bx + 1.1, .95, .9], "Roue"], [[bx + 1.9, .02, .72], "Rail"], [[bx - 1.6, .82, 1.02], "Châssis de bogie"]];
+        parts.forEach(([q, t]) => { const p = P(q); if (p[2] > 0) label(p[0], p[1], t, INK2, 500); });
+        const m = bog[0], p = P([bx, -.25, 1.4]); label(p[0], p[1] + 14, "moteurs de traction, accéléromètre posé dessus", INK, 500); }
+    }
+  }
+  const loop = t => { raf = 0; draw(t); if (vis && (tw || swayLive(t))) raf = requestAnimationFrame(loop); };
+  const req = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const size = () => { const r = host.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; Wd = r.width; Hd = r.height; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); draw(performance.now()); };
+  new ResizeObserver(size).observe(host); size();
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && sway0 < 0) sway0 = performance.now(); if (vis) req(); }, {threshold: .4}).observe(host);
+  cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch}; swayStop = true; tw = null; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", e => { if (!drag) return; cam.yaw = drag.yaw - (e.clientX - drag.x) * .008; cam.pitch = Math.max(.04, Math.min(1.25, drag.pitch + (e.clientY - drag.y) * .006)); req(); });
+  const end = () => { drag = null; cv.style.cursor = ""; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  if (!bar) return;
+  bar.innerHTML = `<div class="btns">${VIEWS.map((v, i) => `<button data-v="${i}" aria-pressed="${!i}">${v.l}</button>`).join("")}</div><span class="small">en couleur : les moteurs équipés d'un accéléromètre · glisser pour tourner</span>`;
+  bar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const v = VIEWS[+b.dataset.v]; bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    swayStop = true; tw = {s: performance.now(), a: Object.assign({}, cam, {t: cam.t.slice()}), b: Object.assign({}, v, {t: v.t.slice()})}; req(); }));
+}
+
+// The line in 3D: one bar per 20 m segment, west to east, same canvas technique as the train.
+// mode "raw": height = raw V_rms (× the motor's median), colour = speed. "morph": raw → excess E,
+// played once when first seen and on the buttons. "tour": excess E, the camera visits each zone.
+// The canvas draws its final state at load, so print and PDF show it; motion runs only while visible.
+const ordFr = r => f(r) + (r === 1 ? "er" : "e");
+function line3d(host, bar, mode) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cv.setAttribute("role", "img"); host.appendChild(cv);
+  cv.setAttribute("aria-label", mode === "raw" ? "La ligne en 3D : V_rms brut par tronçon de 20 m, couleur selon la vitesse" : "La ligne en 3D : excès E par tronçon de 20 m, zones signalées en rouge");
+  const segs = SEG.filter(s => s.n_obs >= CFG.n_min && s.level_x != null && s.excess_med != null);
+  const x0 = SEG[0].pk_m, x1 = SEG[SEG.length - 1].pk_m + 20, X = m => (m - (x0 + x1) / 2) / 100, HU = 6.5, DZ = .55, BW = .17;
+  const C = k => rgbOf(css(k)), SOFT = C("--blue-soft"), BL = C("--blue"), DK = C("--blue-dark"), RED = C("--crit"), INK = css("--ink"), INK2 = css("--ink2"), GR = rgbOf("#e7eaee"), RAIL = rgbOf("#9aa3ae");
+  const sp = segs.map(s => s.speed_med_kmh).filter(v => v != null), s0 = Math.min(...sp), s1 = Math.max(...sp);
+  const mix = (a, b, u) => a.map((c, i) => c + (b[i] - c) * Math.max(0, Math.min(1, u)));
+  const zoneAt = m => ZONES.find(z => m >= z.pk_from_m && m < z.pk_to_m);
+  const B = segs.map(s => { const z = zoneAt(s.pk_m); return {x: X(s.pk_m + 10), a: s.level_x, b: s.excess_med, z,
+    ca: mix(SOFT, DK, (s.speed_med_kmh - s0) / (s1 - s0)), cb: z ? RED : mix(SOFT, BL, s.excess_med - 1)}; });
+  const ORDER = [...ZONES].sort((a, b) => a.name.localeCompare(b.name, "fr", {numeric: true}));
+  const OV = {t: [-9, HU * 1.3, 0], span: 114, yaw: -.3, pitch: .25};
+  const zv = z => { const h = z.peak.excess_med * HU + 5, asp = Wd && Hd ? Hd / Wd : .33; return {t: [X((z.pk_from_m + z.pk_to_m) / 2) + 3, h * .5, 0], span: Math.max(36, h / asp * 1.2), yaw: -.55 + (z.pk_from_m < 0 ? .15 : 0), pitch: .16}; };
+  let cam = Object.assign({}, OV, {t: OV.t.slice()}), tw = null, k = mode === "raw" ? 0 : 1, km = null, tour = null, focus = null;
+  let Wd = 0, Hd = 0, dpr = 1, vis = false, seen = false, drag = null, raf = 0, sway0 = -1, swayStop = reduced || mode !== "raw";
+  const SWAY_MS = 14000, HOLD = 1900, ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const swayLive = t => !swayStop && sway0 >= 0 && t - sway0 < SWAY_MS, swayAt = t => swayLive(t) ? .22 * Math.sin((t - sway0) / 2300) * (1 - (t - sway0) / SWAY_MS) : 0;
+  const go = (v, now, d = 1500) => { tw = {s: now, d, a: Object.assign({}, cam, {t: cam.t.slice()}), b: Object.assign({}, v, {t: v.t.slice()})}; };
+  const label = (x, y, txt, col, weight = 600, size = 12, align = "center") => { ctx.font = `${weight} ${size}px system-ui,-apple-system,"Segoe UI",sans-serif`; ctx.textAlign = align;
+    ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); };
+  const rgb = (c, g = 1) => `rgb(${c.map(v => Math.min(255, Math.round(g >= 1 ? v + (255 - v) * (g - 1) : v * g))).join(",")})`;
+  function stepTour(now) {
+    if (tw || now - tour.t < HOLD) return;
+    tour.i++;
+    if (tour.i < ORDER.length) { focus = ORDER[tour.i]; go(zv(focus), now); tour.t = now + 1500; } else { focus = null; tour = null; go(OV, now, 1700); }
+    syncBtns();
+  }
+  function draw(now) {
+    if (!Wd || !Hd) return;
+    if (tour) stepTour(now);
+    if (tw) { const u = Math.min(1, (now - tw.s) / tw.d), e = ease(u); for (const q of ["span", "yaw", "pitch"]) cam[q] = tw.a[q] + (tw.b[q] - tw.a[q]) * e; cam.t = tw.a.t.map((v, i) => v + (tw.b.t[i] - v) * e); if (u >= 1) tw = null; }
+    if (km) { const u = Math.max(0, Math.min(1, (now - km.s) / 2600)); k = km.a + (km.b - km.a) * ease(u); if (u >= 1) { km = null; syncBtns(); } }
+    const foc = Hd / (2 * Math.tan(.2)), dist = cam.span * foc / (Wd * .92), yaw = cam.yaw + swayAt(now), cp = Math.cos(cam.pitch);
+    const eye = [cam.t[0] + dist * cp * Math.sin(yaw), cam.t[1] + dist * Math.sin(cam.pitch), cam.t[2] + dist * cp * Math.cos(yaw)];
+    const fw = norm(sub(cam.t, eye)), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw);
+    const P = q => { const v = sub(q, eye), z = dot(v, fw); return [Wd / 2 + dot(v, rt) * foc / z, Hd / 2 - dot(v, up) * foc / z, z]; };
+    const poly = (q, fill, stroke, lw = .6) => { const p = q.map(P); if (p.some(r => r[2] < .4)) return; ctx.beginPath(); p.forEach((r, i) => i ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1])); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+    const seg = (a, b, col, lw = 1, dash = null) => { const p = P(a), q = P(b); if (p[2] < .4 || q[2] < .4) return; ctx.setLineDash(dash || []); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]); };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wd, Hd); ctx.lineJoin = "round";
+    // ground, sleepers' bed and rails, in 200 m pieces so the close-up views clip cleanly
+    const gx0 = X(x0) - .6, gx1 = X(x1) + .6;
+    for (let a = gx0; a < gx1; a += 2) { const b = Math.min(gx1, a + 2); poly([[a, 0, -1.5], [b, 0, -1.5], [b, 0, 1.5], [a, 0, 1.5]], rgb(GR));
+      for (const zr of [-.95, .95]) seg([a, .01, zr], [b, .01, zr], rgb(RAIL), 1.1); }
+    for (let v = Math.ceil(x0 / 1000) * 1000; v <= x1; v += 1000) { seg([X(v), .01, 1.5], [X(v), .01, 2.1], INK2, 1); const p = P([X(v), 0, 2.9]);
+      if (p[2] > .4 && v % 2000 === 0) label(p[0], p[1] + 4, f(v / 1000) + " km", INK2, 500, 11.5); }
+    for (const st of STOPS) { const p = P([X(st), 0, 1.75]); if (p[2] < .4) continue; ctx.fillStyle = INK2; ctx.beginPath(); ctx.moveTo(p[0] - 5, p[1] + 4); ctx.lineTo(p[0] + 5, p[1] + 4); ctx.lineTo(p[0], p[1] - 5); ctx.closePath(); ctx.fill(); }
+    // ×1 = the motor's usual level, drawn behind the bars
+    for (let a = gx0 + .6; a < gx1 - .6; a += 2) seg([a, HU, -DZ], [Math.min(gx1 - .6, a + 2), HU, -DZ], INK2, 1, [5, 4]);
+    { const p = P([gx0 + .6, HU, -DZ]); if (p[2] > .4) label(p[0] + 4, p[1] - 8, "×1 = habituel", INK2, 600, 12, "left"); }
+    // bars, far to near
+    const list = B.map(b => { const h = Math.max(.04, (b.a + (b.b - b.a) * k) * HU); return {b, h, d: dot(sub([b.x, h / 2, 0], eye), fw)}; }).sort((p, q) => q.d - p.d);
+    for (const {b, h} of list) { const c = mix(b.ca, b.cb, k), xa = b.x - BW / 2, xb = b.x + BW / 2, zf = eye[2] > 0 ? DZ : -DZ;
+      poly([[xa, 0, zf], [xb, 0, zf], [xb, h, zf], [xa, h, zf]], rgb(c, .93));
+      if (eye[0] > xb) poly([[xb, 0, -DZ], [xb, 0, DZ], [xb, h, DZ], [xb, h, -DZ]], rgb(c, .78)); else if (eye[0] < xa) poly([[xa, 0, -DZ], [xa, 0, DZ], [xa, h, DZ], [xa, h, -DZ]], rgb(c, .78));
+      poly([[xa, h, -DZ], [xb, h, -DZ], [xb, h, DZ], [xa, h, DZ]], rgb(c, 1.12)); }
+    // zone labels: rank under raw V_rms, then under the excess E
+    if (mode !== "raw") for (const z of ZONES) { const top = list.filter(q => q.b.z === z).sort((p, q) => q.h - p.h)[0]; if (!top) continue;
+      const lift = (focus === z ? 2.2 : 1.6) + (ZONES.some(o => o !== z && o.pk_from_m < z.pk_from_m && z.pk_from_m - o.pk_from_m < 400) ? 4.5 : 0);
+      const a = P([top.b.x, top.h + .15, 0]), b = P([top.b.x, top.h + lift, 0]); if (a[2] < .4) continue;
+      seg([top.b.x, top.h + .15, 0], [top.b.x, top.h + lift, 0], css("--crit"), 1.2);
+      const txt = mode === "morph" ? `${z.name} · ${ordFr(k < .5 ? z.peak.rank_raw : z.peak.rank)}` : z.name;
+      label(b[0], b[1] - 4, txt, css("--crit"), 800, focus === z ? 15 : 13); }
+    // caption, and the evidence card of the zone in focus
+    const cap = mode === "raw" ? "Hauteur : V_rms brut (× la médiane du moteur) · couleur : vitesse du train" : mode === "morph" ? (k < .5 ? "V_rms brut, couleur = vitesse : les tronçons rapides dominent le classement" : "Excès E : chaque moteur comparé à lui-même, à la même vitesse") : "Excès E le long de la ligne · en rouge : les zones signalées";
+    label(14, 22, cap, INK, 700, 13.5, "left");
+    if (focus) { const z = focus, L = [`${z.name} · ${span(z)}`, `Excès ×${f(z.peak.excess_med, 1)} · choc dans ${f(z.peak.R_shock * 100)} % des passages`, `${f(z.peak.speed_med_kmh)} km/h · ${f(z.peak.dist_to_stop_m)} m d'une station`, `Rang : ${ordFr(z.peak.rank_raw)} au V_rms brut → ${ordFr(z.peak.rank)} à l'excès E`];
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = css("--crit"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(14, 36, 330, 26 + 20 * (L.length - 1) + 12); ctx.fill(); ctx.stroke();
+      L.forEach((t, i) => label(26, 58 + i * 20, t, i ? INK : css("--crit"), i ? 500 : 800, i ? 13 : 15, "left")); }
+  }
+  const busy = t => tw || km || tour || swayLive(t);
+  const loop = t => { raf = 0; draw(t); if (vis && busy(t)) raf = requestAnimationFrame(loop); };
+  const req = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const size = () => { const r = host.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; Wd = r.width; Hd = r.height; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); draw(performance.now()); };
+  new ResizeObserver(size).observe(host); size();
+  new IntersectionObserver(e => { const r = e[0].intersectionRatio, now = performance.now(); vis = r >= .35;
+    if (r > 0 && !seen && !reduced) { if (mode === "morph") k = 0; }
+    if (vis && !seen) { seen = true; if (!reduced) { if (mode === "raw") sway0 = now; if (mode === "morph") km = {s: now + 5000, a: 0, b: 1}; if (mode === "tour") tour = {i: -1, t: now - HOLD + 1000}; } }
+    if (vis) req(); else draw(now); }, {threshold: [0, .35]}).observe(host);
+  cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch}; swayStop = true; tw = null; tour = null; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; syncBtns(); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; cam.yaw = drag.yaw - (e.clientX - drag.x) * .006; cam.pitch = Math.max(.06, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * .005)); req(); });
+  const end = () => { drag = null; cv.style.cursor = ""; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  let btns = [];
+  function syncBtns() { btns.forEach(b => b.setAttribute("aria-pressed", mode === "morph" ? String((km ? km.b : Math.round(k)) === +b.dataset.k) : b.dataset.z === (focus ? focus.name : tour ? "tour" : "all"))); }
+  if (!bar) return;
+  const grad = `<i class="grad" style="background:linear-gradient(90deg,${rgb(SOFT)},${rgb(DK)})"></i>`;
+  if (mode === "raw") bar.innerHTML = `<span>vitesse : ${f(s0)} km/h${grad}${f(s1)} km/h</span><span class="small">▲ station · glisser pour tourner</span>`;
+  if (mode === "morph") bar.innerHTML = `<div class="btns"><button data-k="0">V<sub>rms</sub> brut</button><button data-k="1">Excès E, vitesse retirée</button></div><span>vitesse : ${f(s0)} km/h${grad}${f(s1)} km/h</span><span class="small">${ZONES.length} zones en rouge · rang au-dessus de chaque zone</span>`;
+  if (mode === "tour") bar.innerHTML = `<div class="btns"><button data-z="all">Vue d'ensemble</button>${ORDER.map(z => `<button data-z="${z.name}">${z.name}</button>`).join("")}<button data-z="tour">Visite des zones</button></div><span class="small">glisser pour tourner</span>`;
+  btns = [...bar.querySelectorAll("button")]; syncBtns();
+  btns.forEach(b => b.addEventListener("click", () => { const now = performance.now(); swayStop = true;
+    if (mode === "morph") { km = {s: now, a: k, b: +b.dataset.k}; }
+    else if (b.dataset.z === "tour") { tour = {i: -1, t: now - HOLD}; }
+    else { tour = null; focus = ORDER.find(z => z.name === b.dataset.z) || null; go(focus ? zv(focus) : OV, now); }
+    syncBtns(); req(); }));
+}
+// A number that runs from one value down (or up) to its final value when first seen; static in print.
+function countUp(el, from, to, unit) {
+  el.textContent = f(to) + unit; if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; let done = false;
+  new IntersectionObserver(e => { if (!e[0].isIntersecting || done) return; done = true; const s = performance.now() + 300;
+    const st = t => { const u = Math.max(0, Math.min(1, (t - s) / 1900)), q = 1 - Math.pow(1 - u, 4); el.textContent = f(from + (to - from) * q) + unit; if (u < 1) requestAnimationFrame(st); };
+    requestAnimationFrame(st); }, {threshold: .5}).observe(el);
+}
+
+// 1 ─ data: collect, combine, complete
+const rowsTotal = PREP.rows_total, holes = PF.reduce((a, q) => a + (q.clock_holes || 0), 0), gpsBad = PF.reduce((a, q) => a + (q.gps_defect_ticks || 0), 0) / Math.max(1, PF.reduce((a, q) => a + (q.gps_ticks || 0), 0));
+const WHY = {low_speed: `Vitesse < ${f((PREP.config || {}).min_speed_kmh || 20)} km/h`, incomplete: "Tronçon incomplet", gps_fault: "Défaut GPS", overfilled: "Points en double", recording_gap: "Trou d'enregistrement", few_points: "Trop peu de points"};
+const carOf = k => (k.match(/\.T\d-([A-Z0-9]+)-/) || [])[1], cars = [...new Set(PF.map(q => carOf(q.key)))].filter(Boolean);
+S({kicker: "Data Challenge IA Pau 2026 · Alstom · Équipe Probably Wrong · 1. Les données", time: "1:00",
+  title: `${rowsTotal ? "De " + f(rowsTotal / 1e6) + " millions de lignes brutes à " : ""}${f(R.cells.n_used)} mesures fiables.`,
+  lead: `Métro de Pau. Une mesure = un moteur × un passage × un tronçon de 20 m.`,
+  body: `<div class="row c4">${tile(PF.length || R.cells.n_units, `fichiers · ${R.cells.n_units} moteurs · 2 trains`)}${tile(rowsTotal ? f(rowsTotal / 1e6, 1) + " M" : "–", "lignes brutes, 200 mesures par seconde")}${tile(R.cells.n_passes, "passages sur la ligne")}${tile(f(COV.n_main), `tronçons de 20 m · ${f(lineKm, 1)} km`)}</div>
+   <div class="row c2"><div class="card"><h3>Nettoyage : ce qu'on garde</h3><div id="d1"></div><h3 style="margin-top:10px">Pourquoi une mesure est écartée</h3><div id="d2"></div></div>
+   <div class="card"><h3>Deux campagnes, pas la même voie</h3><div id="d3"></div>
+     <h3 style="margin-top:12px">Défauts trouvés et corrigés</h3><div class="kv">${holes ? `<b>Horloge</b><span>${f(holes)} trous d'enregistrement repérés</span>` : ""}<b>GPS</b><span>${f(gpsBad * 100, 1)} % de points aberrants écartés</span><b>Capteurs</b><span>placés différemment d'un train à l'autre</span></div></div></div>
+   <div class="sowhat"><b>Conséquence</b>On ne compare jamais un train à l'autre : chaque moteur est comparé à lui-même.</div>`,
+  after: () => { rowBars(document.getElementById("d1"), [{label: "Mesures construites", v: R.cells.n_cells}, {label: "Valides", v: R.cells.n_valid}, {label: "Utilisées dans l'étude", v: R.cells.n_used, bold: true, color: css("--blue-dark")}], {l: 190, rh: 24, label: "Mesures gardées"});
+    rowBars(document.getElementById("d2"), Object.entries(R.cells.invalid_by_reason || {}).map(([k, v]) => ({label: WHY[k] || k, v, color: css("--ref")})), {l: 190, rh: 19, label: "Raisons d'écart", note: "une mesure peut cumuler plusieurs raisons"});
+    covStrip(document.getElementById("d3")); }});
+
+// 2 ─ preprocessing and the subject's three indicators
+S({kicker: "2. Prétraitement et indicateurs", time: "1:15", title: "Trois indicateurs Alstom par tronçon : le niveau, le choc, la dose.",
+  body: `<div class="row c3">
+   <div class="card"><div class="kicker">Niveau de vibration</div>${fx(FX.vrms)}<div id="k1"></div><p>Niveau moyen de vibration sur 20 m, en g.</p></div>
+   <div class="card"><div class="kicker">Choc</div>${fx(FX.apeak)}<div id="k2"></div><p>Pic le plus fort, en g. Facteur de crête = a<sub>peak</sub> ÷ V<sub>rms</sub> : élevé = choc.</p></div>
+   <div class="card"><div class="kicker">Dose répétée</div>${fx(FX.drel)}<div id="k3"></div><p>Énergie × durée × répétition R, en g²·s. Indice relatif, pas une durée de vie.</p></div></div>
+   <div class="row c2"><div class="card"><h3>Prétraitement du signal</h3>${pipe(["Signal 200 Hz", `Passe-haut ${f((PREP.config || {}).cutoff_hz || 1)} Hz`, "Tronçons 20 m", "3 indicateurs"])}
+     <p>Retire la gravité. Testé à 0,5 et 2 Hz : top 10 inchangé (${sm.filter.top_common_min}/10).</p>
+     <h3 style="margin-top:12px">Variables extraites pour l'IA</h3>${inputsKV(false)}
+     ${RHO.length ? `<h3 style="margin-top:12px">Corrélations : ce qui pèse sur le niveau, ce qui ne pèse pas</h3><div id="k5"></div>` : ""}</div>
+   <div class="card"><h3>La vitesse commande le niveau de vibration</h3><div id="k4"></div>
+     <div class="legend"><span><i class="ln"></i>campagne 2, une courbe par moteur</span><span><i class="ln" style="border-color:var(--ref)"></i>campagne 1</span></div>
+     <div class="sowhat" style="margin-top:8px"><b>Conséquence</b>${RHO.length ? `Lien vitesse–V<sub>rms</sub> net pour ${RHO.filter(v => v >= .4).length} moteurs sur ${RHO.length}. ` : ""}À 60 km/h, rapport de ${f(spread60, 1)} entre moteurs : une courbe par moteur.</div></div></div>`,
+  after: () => { spark(document.getElementById("k1"), "vrms_med_g", {label: "V_rms médian", unit: "g", d: 2, h: 108}); spark(document.getElementById("k2"), "apeak_med_g", {label: "a_peak médian", unit: "g", d: 2, h: 108});
+    spark(document.getElementById("k3"), "drel_g2s", {label: "D_rel", unit: "g²·s", d: 3, h: 108}); speedCurves(document.getElementById("k4")); if (RHO.length) corrStrip(document.getElementById("k5")); }});
+
+// 3 ─ statistics: the method
+function funnel(el) {
+  const lab = {ranked: "Tronçons classés", z: `1. z > ${CFG.z_star}`, agree: `2. ≥ ${CFG.m_star} moteurs à ×${f(Math.exp(CFG.tau), 0)}`, z_lo: "3. sûr (IC 95 %)", z_speed: "4. à vitesse égale"};
+  rowBars(el, FUN.map((r, i) => ({label: lab[r.step] || r.step, v: r.n, color: i === FUN.length - 1 ? css("--crit") : css("--blue"), bold: i === FUN.length - 1})), {l: 150, w: 380, r: 50, rh: 28, log: true, label: "Tronçons restants après chaque test", note: "barres en échelle logarithmique"});
+}
+S({kicker: "3. Analyse statistique : la méthode", time: "1:15", title: "Excès E = V<sub>rms</sub> mesuré ÷ V<sub>rms</sub> habituel du même moteur à la même vitesse.",
+  body: `<div class="row c21"><div class="card"><div class="btns" id="eb" style="margin-bottom:8px"></div><div id="ex"></div>
+     <div class="legend"><span><i class="ln"></i>niveau habituel du moteur, appris sans ce kilomètre</span><span><i style="background:var(--crit)"></i>mesuré à ${exName}</span><span><i style="background:var(--blue)"></i>habituel à cette vitesse</span></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="sowhat crit" id="exs"></div>
+     <div class="card"><h3>Un tronçon est signalé si 4 tests passent</h3><div id="fun"></div></div>
+     <div class="card"><div style="display:flex;gap:28px;flex-wrap:wrap">${fx(FX.excess)}${fx(FX.z)}</div><p>Seuil z &gt; ${CFG.z_star} : règle des 3 sigma. Contrôle : la même règle appliquée aux tronçons trop calmes donne ${Math.max(...TH.z_star.map(r => r.n_mirror_flagged))} fausse alarme.</p></div></div></div>
+   <div class="row c2"><div class="card"><h3>Avant : le V<sub>rms</sub> brut suit la vitesse</h3><div id="ba1"></div></div><div class="card"><h3>Après : l'excès E ne garde que ${ZONES.length} zones</h3><div id="ba2"></div></div></div>`,
+  after: () => { const eb = document.getElementById("eb"), draw = u => { expChart(document.getElementById("ex"), u, exName);
+      const q = EX.units[u], r = q.vrms_g.map((v, i) => v / q.y_hat_g[i]);
+      document.getElementById("exs").innerHTML = `<b>Exemple · moteur ${esc(unitShort(u))} sur ${exName}</b>${f(med(q.vrms_g), 2)} g mesurés ÷ ${f(med(q.y_hat_g), 2)} g habituels = <b>×${f(med(r), 1)}</b> (${q.vrms_g.length} passages à ${f(med(q.speed_kmh))} km/h)`;
+      eb.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === u)); };
+    eb.innerHTML = exUnits.map(u => `<button data-u="${u}">${esc(unitShort(u))}</button>`).join("");
+    eb.addEventListener("click", e => { if (e.target.dataset.u) draw(e.target.dataset.u); }); if (exUnits.length) draw(exUnits[0]);
+    funnel(document.getElementById("fun"));
+    spark(document.getElementById("ba1"), "level_x", {label: "V_rms brut", unit: "× la médiane du moteur", d: 1, w: 600, h: 96}); spark(document.getElementById("ba2"), "excess_med", {label: "Excès E", unit: "×", d: 1, w: 600, h: 96}); }});
+
+// 4 ─ statistics: results, shocks or vibration, thresholds
+const cq = crest.find(c => c.crest_q === CFG.crest_q) || {}, c95 = crest.find(c => c.crest_q === .95) || {}, TY = R.ranking.types_ranked || {};
+S({kicker: "4. Analyse statistique : les résultats", time: "1:30", title: `${ZONES.length} zones où un choc revient dans ${shockMin} à ${shockMax} % des passages.`,
+  body: `<div class="card"><div id="pm"></div></div>
+   <div class="row" style="grid-template-columns:1.35fr 1fr 1.15fr"><div class="card"><h3>Choc ou vibration ? Un point = un tronçon</h3><div id="scat"></div></div>
+   <div class="card"><h3>Seuil de choc : le ${f(CFG.crest_q * 100)}e centile</h3><div id="cqb"></div>
+     <p>Au 95e centile, ${f(c95.n_recurrent_shock)} tronçons seraient « à chocs » : trop pour agir. Au ${f(CFG.crest_q * 100)}e, il en reste ${f(cq.n_recurrent_shock)}.</p></div>
+   <div class="card"><h3>Les ${f(R.ranking.n_ranked)} tronçons, par type</h3><div id="ty"></div>
+     <p><b>Choc</b> : crête au-dessus de ${f(CFG.crest_q * 100)} % des mesures du moteur.<br><b>Récurrent</b> : dans ≥ 1 passage sur ${f(1 / CFG.shock_recurrent)}.<br><b>Ponctuel</b> : une seule fois, crête extrême.<br><b>Vibration récurrente</b> : E &gt; ${f(CFG.lam)} dans ≥ ${f(CFG.r_sustained * 100)} % des mesures.</p></div></div>
+   <div class="sowhat"><b>Régime de fonctionnement</b>Un choc est ${f(reg("braking").shock_rate / reg("cruise").shock_rate)} fois plus fréquent au freinage (${f(reg("braking").shock_rate * 100, 1)} % des mesures) qu'en croisière (${f(reg("cruise").shock_rate * 100, 1)} %). Les ${ZONES.length} zones sont à moins de ${maxStop} m d'une station.</div>`,
+  after: () => { profile(document.getElementById("pm"), "excess_med", {h: 200, y0: 0, d: 1, ticks: 3, ref: 1, refLabel: "×1 = habituel", label: "Excès E le long de la ligne"});
+    scatter(document.getElementById("scat"));
+    bars(document.getElementById("cqb"), crest.map(c => ({value: c.crest_q, n_flagged: c.n_recurrent_shock})), CFG.crest_q, "Tronçons à chocs récurrents", v => f(v * 100, v * 1000 % 10 ? 1 : 0) + " %");
+    rowBars(document.getElementById("ty"), [["normal", "Normal", css("--blue-soft")], ["recurrent_shock", "Choc récurrent", css("--crit")], ["isolated_shock", "Choc ponctuel", css("--blue")], ["sustained_vibration", "Vibration récurrente seule", css("--blue")]].map(([k, label, color]) => ({label, v: TY[k] || 0, color})), {l: 170, w: 380, r: 50, log: true, rh: 26, label: "Tronçons par type"}); }});
+
+// 5 ─ AI: the model and how it was chosen
+const testKm = (TW.split.test_pk_m || []).reduce((a, [p, q]) => a + (q - p) / 1000, 0);
+const MC = TW.config || {};
+const CAND = {speed_curve: "Statistique : courbe de vitesse", twin_speed_only: "IA : vitesse + moteur", twin_conditions: "IA : + accélération + sens", twin_all_inputs: "IA : + courbure + distance à l'arrêt"};
+S({kicker: "5. Analyse IA : le modèle", time: "1:15", title: "Un jumeau numérique apprend le V<sub>rms</sub> normal. L'écart mesuré − prédit signale l'anomalie.",
+  body: `<div class="card" style="padding:10px 18px">${pipe(["Conditions de marche", "Jumeau numérique : gradient boosting", "V<sub>rms</sub> normal prédit", "comparé au V<sub>rms</sub> mesuré", "<b>Écart = anomalie de voie</b>"])}</div>
+   <div class="row c2"><div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card"><h3>Entrées : les conditions de marche, jamais la position</h3>${inputsKV(true)}
+       <p style="margin-top:8px">Avec la position, le modèle apprendrait les défauts comme « normaux ».</p></div>
+     <div class="card"><h3>Pas de découpage aléatoire : la ligne en blocs de 1 km</h3><div id="ss"></div>
+       <div class="legend"><span><i class="sq" style="background:var(--blue-soft)"></i>validation : chaque km prédit par un modèle qui ne l'a pas vu</span><span><i class="sq" style="background:var(--blue-dark)"></i>test final : ouvert une seule fois</span></div></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card"><h3>4 candidats, choisis sur la validation (erreur MAE, en mg)</h3><div id="cd"></div></div>
+     <div class="row c3">${tile(f(TW.cost.n_trees), "arbres, gradient boosting (scikit-learn)")}${tile(f(TW.cost.model_bytes / 1000) + " Ko", "taille du modèle : embarquable")}${tile(f(TW.cost.fit_s[SELK], 1) + " s", "d'entraînement sur un portable")}</div>
+     <div class="card"><h3>Modèle retenu : arbres de décision en gradient boosting</h3><div class="kv">
+       <b>Modèle</b><span>HistGradientBoostingRegressor, scikit-learn (licence BSD)</span>
+       <b>Réglages</b><span>${f(MC.max_iter)} arbres, ${f(MC.max_leaf_nodes)} feuilles au plus, ≥ ${f(MC.min_samples_leaf)} mesures par feuille, cible ln V<sub>rms</sub></span>
+       <b>Pourquoi des arbres</b><span>lien non linéaire avec la vitesse ; le moteur est une catégorie ; un seul modèle pour ${R.cells.n_units} moteurs</span>
+       <b>Pourquoi pas linéaire</b><span>une loi linéaire (log-log) explique ${f(med(R2P) * 100)} % de la variance, la courbe non linéaire ${f(med(R2C) * 100)} % (médianes par moteur)</span></div></div></div></div>`,
+  after: () => { splitStrip(document.getElementById("ss"));
+    rowBars(document.getElementById("cd"), Object.keys(CAND).filter(k => VA[k]).map(k => ({label: CAND[k] + (k === SELK ? " (retenu)" : ""), v: VA[k].mae_g * 1000, color: k === SELK ? css("--blue-dark") : k === A ? css("--ref") : css("--blue"), bold: k === SELK,
+      tip: `<b>${CAND[k]}</b><br>Validation : MAE ${mg(VA[k].mae_g)} mg · RMSE ${mg(VA[k].rmse_g)} mg · R² ${f(VA[k].r2, 3)}<br>Test : MAE ${mg(TE[k].mae_g)} mg · RMSE ${mg(TE[k].rmse_g)} mg · R² ${f(TE[k].r2, 3)}`})), {l: 270, fmt: v => f(v, 1) + " mg", label: "MAE de validation par candidat"}); }});
+
+// 6 ─ AI: results with the subject's three metrics and three figures
+const mtile = (name, formula, k, fmt) => `<div class="card"><div class="kicker">${name}</div>${fx(formula)}<table><tbody><tr><td>Validation</td><td class="num"><b>${fmt(VA[SELK][k])}</b></td></tr><tr><td>Test final</td><td class="num"><b>${fmt(TE[SELK][k])}</b></td></tr></tbody></table></div>`;
+S({kicker: "6. Analyse IA : les résultats", time: "1:15", title: `Sur ${f(testKm)} km de voie jamais vue : MAE ${mg(TE[SELK].mae_g)} mg, RMSE ${mg(TE[SELK].rmse_g)} mg, R² ${f(TE[SELK].r2, 2)}.`,
+  body: `<div class="row c3"><div class="card"><div id="h2"></div><p class="small">Sur la diagonale rouge = prédiction parfaite.</p></div>
+   <div class="card"><div id="eh"></div><div class="legend"><span><i class="sq" style="background:var(--blue)"></i>test final</span><span><i class="ln" style="border-color:var(--ink)"></i>validation</span></div><p class="small">Centré sur ×1 : pas de biais.</p></div>
+   <div class="card"><div id="mr"></div><div id="mr2"></div>${legendAB}</div></div>
+   <div class="row c4">${mtile("Erreur absolue moyenne", FX.mae, "mae_g", v => mg(v) + " mg")}${mtile("Pénalise les gros écarts", FX.rmse, "rmse_g", v => mg(v) + " mg")}${mtile("Part de variance expliquée", FX.r2, "r2", v => f(v, 3))}
+   <div class="card"><h3>Ce qui pèse dans la prédiction</h3><div id="imp"></div></div></div>`,
+  after: () => { heat2d(document.getElementById("h2"), TW.real_vs_pred.test, "Réel vs prédit, test final (g)"); errHist(document.getElementById("eh"));
+    const ab = [{label: "A", color: REF()}, {label: "B", color: BLUE()}];
+    barsGrouped(document.getElementById("mr"), [{label: "Validation", values: [VA[A].mae_g, VA[SELK].mae_g]}, {label: "Test", values: [TE[A].mae_g, TE[SELK].mae_g]}], ab, {label: "MAE (mg)", fmt: v => f(v * 1000, 1), h: 140});
+    barsGrouped(document.getElementById("mr2"), [{label: "Validation", values: [VA[A].rmse_g, VA[SELK].rmse_g]}, {label: "Test", values: [TE[A].rmse_g, TE[SELK].rmse_g]}], ab, {label: "RMSE (mg)", fmt: v => f(v * 1000, 1), h: 140});
+    rowBars(document.getElementById("imp"), TW.importance.map(r => ({label: r.label, v: r.mae_log_increase * 100})), {l: 100, w: 300, r: 60, rh: 26, fmt: v => "+" + f(v, 1) + " %", label: "Hausse de l'erreur si la variable est brouillée", note: "hausse de l'erreur si on brouille la variable"}); }});
+
+// 7 ─ comparison: the subject's data-science question
+const rowsSit = [["below_40", "Sous 40 km/h"], ["braking", "Freinage"], ["near_stop", "À moins de 150 m d'un arrêt"], ["cruise", "Croisière"], ["above_70", "Au-dessus de 70 km/h"]]
+  .filter(([k]) => sit[k]).map(([k, label]) => ({label, a: sit[k][A], b: sit[k][SELK]}));
+const lowGain = sit.below_40 ? (1 - (Math.exp(sit.below_40[SELK]) - 1) / (Math.exp(sit.below_40[A]) - 1)) * 100 : null;
+S({kicker: "7. Statistique ou IA ?", time: "1:15", title: `Les ${CMP.flagged_both.length} mêmes zones. L'IA gagne à basse vitesse, la statistique près des arrêts.`,
+  body: `<div class="row c2"><div class="card"><h3>Même verdict : un point = un tronçon, noté par les deux méthodes</h3><div id="zs"></div></div>
+   <div class="card"><h3>Qui se trompe le moins ? Erreur médiane sur le V<sub>rms</sub></h3><div id="sb"></div>${legendAB}</div></div>
+   <div class="row c4">${tile(`${CMP.flagged_both.length} / ${CMP.flagged_stats.length}`, "zones retrouvées par l'IA, sans lui dire où chercher")}${tile(f(CMP.spearman_z, 2), `accord des classements · ${CMP.top10_common} des 10 premiers en commun`)}
+   <div class="card"><h3>L'IA apporte</h3><p>${lowGain == null ? "" : `−${f(lowGain)} % d'erreur sous 40 km/h. `}Un niveau attendu dès le 1er passage sur une voie nouvelle.</p></div>
+   <div class="card"><h3>La statistique apporte</h3><p>Plus juste près des arrêts. Mesure directe, intervalle de confiance lisible.</p></div></div>
+   <div class="sowhat"><b>L'IA embarquée peut-elle remplacer l'étude statistique ?</b>Pour <b>détecter</b> : oui, mêmes zones. Pour <b>décider</b> d'une intervention : non, il faut la répétition sur plusieurs passages. Les deux se complètent : l'IA alerte, la statistique confirme.</div>`,
+  after: () => { zScatter(document.getElementById("zs")); situBars(document.getElementById("sb"), rowsSit); }});
+
+// 8 ─ decision: the heat map and the actions
+const byDrel = [...ZONES].sort((a, b) => b.peak.drel_g2s - a.peak.drel_g2s);
+const zLen = ZONES.map(z => z.pk_to_m - z.pk_from_m);
+const legendD = [0, dCap / 20, dCap / 4, dCap / 2, dCap].map((v, i, a) => `<span><i style="background:${dCol(v)};border-radius:2px;outline:1px solid var(--axis)"></i>${i === a.length - 1 ? "≥ " : ""}${f(v, v ? 2 : 0)}</span>`).join("");
+S({kicker: "8. Conclusion : la décision", time: "1:15", title: `Inspecter ${ZONES.length} zones : ${f(zoneM)} m de voie sur ${f(lineKm, 1)} km.`,
+  body: `<div class="card"><h3>Carte de chaleur : D<sub>rel</sub> (g²·s) le long de la ligne, par tronçon puis par moteur</h3><div id="dh"></div><div class="legend">${legendD}<span>g²·s</span><span><i style="background:var(--zero);border-radius:2px;outline:1px solid var(--axis)"></i>moteur pas passé</span><span>Plus foncé = moteur plus sollicité</span></div></div>
+   <div class="sowhat"><b>Comment une zone est définie</b>Tronçon de 20 m : médiane de l'excès E, tous moteurs et tous passages. Zone = tronçons voisins avec z &gt; ${CFG.z_star} (${f(Math.min(...zLen))} à ${f(Math.max(...zLen))} m). Tableau : tronçon le plus fort de la zone.</div>
+   <div class="row c21"><div class="card"><table><thead><tr><th>Priorité</th><th>Zone</th><th class="num">D<sub>rel</sub> (g²·s)</th><th class="num">V<sub>rms</sub> (g)</th><th class="num">a<sub>peak</sub> (g)</th><th class="num">Excès E</th><th class="num">Passages<br>avec choc</th><th>Décision</th></tr></thead>
+     <tbody>${byDrel.map((z, i) => `<tr><td><b>${i + 1}</b></td><td style="white-space:nowrap"><b>${z.name}</b> · ${span(z)}</td><td class="num"><b>${f(z.peak.drel_g2s, 2)}</b></td><td class="num">${f(z.peak.vrms_med_g, 2)}</td><td class="num">${f(z.peak.apeak_med_g, 1)}</td><td class="num">×${f(z.peak.excess_med, 1)}</td><td class="num">${f(z.peak.R_shock * 100)} %</td><td style="white-space:nowrap">Inspecter${seenByBoth(z.peak) ? "" : ", puis remesurer"}</td></tr>`).join("")}</tbody></table>
+     <p class="small" style="margin-top:8px">Sur place : chercher un appareil de voie ou un joint <span class="hyp">hypothèse</span>. Remesurer = pas encore confirmée par les deux campagnes.</p></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     ${bump ? `<div class="card"><h3>Matériel : moteur ${esc(unitShort(bump.u))}</h3><p>×${f(bump.bump_ratio, 1)} vers ${f(bump.bump_speed_kmh + 1)} km/h, partout sur la ligne : vérifier sa fixation <span class="hyp">hypothèse</span>.</p></div>` : ""}
+     <div class="row c2">${tile(f(RUN.wall_s, 0) + " s", "étude statistique complète")}${tile(f(TRUN.wall_s, 0) + " s", "IA, validation comprise")}</div>
+</div></div>
+   <div class="kv small" style="margin:0;grid-template-columns:auto 1fr auto 1fr"><b>Énergie</b><span>${statWh == null ? "–" : f(statWh, 2)} Wh et ${twinWh == null ? "–" : f(twinWh, 2)} Wh (estimation CodeCarbon, pas une mesure)</span><b>Limites</b><span>GPS à ±12 m, 2 voies non séparées, pic sous-estimé à 200 mesures/s</span></div>`,
+  after: () => drelMap(document.getElementById("dh"))});
+
+
+// ================================================================ the 10 slides: why, what, how
+ANNEX = false;
+const totWall = [PREP.wall_s, RUN.wall_s, TRUN.wall_s].reduce((a, v) => a + (v || 0), 0);
+const whs = [PREP.energy_kwh, RUN.energy_kwh, TRUN.energy_kwh], totWh = whs.every(v => v != null) ? whs.reduce((a, v) => a + v, 0) * 1000 : null;
+const RVC = R.ranking.raw_vs_corrected || {}, MIR = TH.z_star || [], mirMax = Math.max(...MIR.map(r => r.n_mirror_flagged || 0));
+const mirLo = Math.min(...MIR.map(r => r.value)), mirHi = Math.max(...MIR.map(r => r.value));
+const DIR = (RB.direction || {}), c1From = (COV.trains["1"] || {}).pk_from_m, oneCamp = c1From == null ? [] : ZONES.filter(z => z.pk_to_m <= c1From).sort((a, b) => a.name.localeCompare(b.name));
+const zMax = [...ZONES].sort((a, b) => b.peak.excess_med - a.peak.excess_med)[0];
+const lowZ = [...ZONES].sort((a, b) => b.peak.rank_raw - a.peak.rank_raw)[0];
+const whTxt = totWh == null ? "–" : f(totWh, 1) + " Wh";
+
+S({kicker: "Pourquoi", rail: {p: 0}, time: "1:10", q: 0,
+  title: `${f(lineKm, 1)} km de voie, ${R.cells.n_units} moteurs instrumentés&nbsp;: où envoyer la maintenance cette nuit&nbsp;?`,
+  body: `<div class="row t3row"><div class="card t3card"><div class="t3d" id="t3d" style="height:300px"></div><div class="t3bar" id="t3bar"></div></div>
+   <div class="whys">
+     <div class="card why"><span class="wn">1</span><div><h3>Pourquoi le problème compte</h3><p>Un défaut de voie secoue le moteur de traction à <b>chaque passage</b>. Les experts veulent savoir où intervenir d'abord, sans inspecter toute la ligne.</p></div></div>
+     <div class="card why"><span class="wn">2</span><div><h3>Pourquoi nos choix</h3><p>${R.cells.n_units} capteurs, ${R.cells.n_units} positions différentes : on compare <b>chaque moteur à lui-même, à la même vitesse</b>. On valide sur des kilomètres entiers, jamais au hasard.</p></div></div>
+     <div class="card why"><span class="wn">3</span><div><h3>Pourquoi nous</h3><p><b>Probably Wrong</b> : une alerte est probablement fausse tant qu'elle n'a pas survécu à nos tests.</p></div></div></div></div>
+   <div class="row c4 t3tiles">${tile(R.cells.n_units, "moteurs de traction instrumentés, 2 trains")}${tile(rowsTotal ? f(rowsTotal / 1e6, 1) + " M" : "–", "lignes brutes, 200 mesures par seconde")}${tile(R.cells.n_passes, "passages sur la ligne")}${tile(f(COV.n_main), `tronçons de 20 m · ${f(lineKm, 1)} km`)}</div>`,
+  after: () => train3d(document.getElementById("t3d"), document.getElementById("t3bar"))});
+
+S({kicker: "Quoi", rail: {p: 1}, time: "0:40", q: 8,
+  title: "Notre solution : la liste des tronçons de 20 m à inspecter cette nuit, avec sa preuve.",
+  body: `<div class="quoi" style="display:flex;flex-direction:column;gap:18px;margin-top:10px"><div class="card"><p class="value">Notre solution <b>permet de</b> désigner les tronçons de voie à inspecter en priorité. Elle <b>repose sur</b> une comparaison simple, chaque moteur à lui-même à la même vitesse, et sur une IA indépendante qui ne voit jamais la position. Elle <b>se distingue par</b> sa preuve : chaque alerte doit survivre à nos tests.</p></div>
+   <div class="row c3 promise">
+     <div class="card"><div class="pk">Explicable</div><p>Une seule phrase pour justifier chaque zone devant un expert mécanique.</p><div class="pf">Preuve → Hypothèse</div></div>
+     <div class="card"><div class="pk">Robuste</div><p>Règle miroir, blocs de 1 km, bootstrap, entonnoir de ${FUN.length - 1} tests, IA indépendante.</p><div class="pf">Preuve → Décisions, Validation</div></div>
+     <div class="card"><div class="pk">Coût faible</div><div class="row c3">${tile(f(totWall) + " s", "chaîne complète")}${tile(whTxt, "estimation CodeCarbon, pas une mesure")}${tile(f(TW.cost.model_bytes / 1000) + " Ko", "modèle IA")}</div><div class="pf">Preuve → Expérimentation</div></div></div>
+   <div class="sowhat"><b>Compromis assumé</b>Nous visons l'explicabilité, la robustesse et un coût faible. Nous ne visons pas le meilleur score brut.</div></div>`});
+
+S({kicker: "Comment", rail: {p: 2, st: [0, 1]}, time: "1:20", q: 9,
+  title: "Brut, la vibration suit la vitesse. Et si on la retirait ?",
+  body: `<div class="card"><div class="l3d tall" id="l3b" style="height:350px"></div><div class="l3bar" id="l3bb"></div></div>
+   <div class="row c3">${tile(f(RVC.top10_common), "tronçon en commun entre les 10 premiers, brut contre corrigé")}${tile(ordFr(lowZ.peak.rank_raw), `rang de ${lowZ.name} au V<sub>rms</sub> brut, ${ordFr(lowZ.peak.rank)} une fois la vitesse retirée`)}
+   <div class="card"><table class="ranks"><thead><tr><th>Zone</th><th class="num">Rang brut</th><th class="num">Rang corrigé</th></tr></thead><tbody>${[...ZONES].sort((a, b) => a.name.localeCompare(b.name)).map(z => `<tr><td><b>${z.name}</b></td><td class="num">${ordFr(z.peak.rank_raw)}</td><td class="num"><b>${ordFr(z.peak.rank)}</b></td></tr>`).join("")}</tbody></table></div></div>`,
+  after: () => line3d(document.getElementById("l3b"), document.getElementById("l3bb"), "morph")});
+
+S({kicker: "Comment", rail: {p: 2, st: [2]}, time: "1:00", q: 2,
+  title: "Une anomalie, c'est un moteur qui vibre plus que lui-même, à la même vitesse.",
+  body: `<div class="row c21"><div class="card"><div class="btns" id="eb2" style="margin-bottom:8px"></div><div id="ex2"></div>
+     <div class="legend"><span><i class="ln"></i>niveau habituel du moteur, appris sans ce kilomètre</span><span><i style="background:var(--crit)"></i>mesuré à ${exName}</span><span><i style="background:var(--blue)"></i>habituel à cette vitesse</span></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card"><h3>En trois étapes</h3><div class="tests"><span class="k">1</span><span>Courbe habituelle de chaque moteur selon la vitesse, apprise sans le kilomètre jugé.</span><span class="k">2</span><span>Excès de chaque passage :</span></div>${fx(FX.excess)}
+       <div class="tests"><span class="k">3</span><span>Score robuste de chaque tronçon de 20 m :</span></div>${fx(FX.z)}</div>
+     <div class="sowhat crit" id="exs2"></div></div></div>`,
+  after: () => { const eb = document.getElementById("eb2"), draw = u => { expChart(document.getElementById("ex2"), u, exName);
+      const q = EX.units[u], r = q.vrms_g.map((v, i) => v / q.y_hat_g[i]);
+      document.getElementById("exs2").innerHTML = `<b>Moteur ${esc(unitShort(u))} sur ${exName}</b>${f(med(q.vrms_g), 2)} g mesurés ÷ ${f(med(q.y_hat_g), 2)} g habituels = <b>×${f(med(r), 1)}</b> (${q.vrms_g.length} passages à ${f(med(q.speed_kmh))} km/h)`;
+      eb.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === u)); };
+    eb.innerHTML = exUnits.map(u => `<button data-u="${u}">${esc(unitShort(u))}</button>`).join("");
+    eb.addEventListener("click", e => { const b = e.target.closest("button"); if (b) draw(b.dataset.u); }); if (exUnits.length) draw(exUnits[0]); }});
+
+S({kicker: "Comment", rail: {p: 2, st: [3]}, time: "1:00", q: 2,
+  title: `Quatre tests pour éliminer les fausses alertes : ${f((FUN[0] || {}).n)} tronçons au départ.`,
+  body: `<div class="row c2"><div class="card"><h3>Un tronçon n'est signalé que s'il passe les 4 tests</h3><div id="fun2"></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card"><h3>Courbe de vitesse plutôt que loi puissance</h3><div class="kv"><b>Loi puissance</b><span>R² hors bloc ${f(Math.min(...R2P), 2)} à ${f(Math.max(...R2P), 2)} selon le moteur</span><b>Courbe de vitesse</b><span>R² hors bloc ${f(Math.min(...R2C), 2)} à ${f(Math.max(...R2C), 2)} : <b>retenue</b></span></div></div>
+     <div class="card"><h3>Jamais de découpage au hasard : la ligne en blocs de 1 km</h3><div id="ss2"></div></div>
+     <div class="card"><h3>Entrées du modèle IA</h3>${inputsKV(false)}</div></div></div>`,
+  after: () => { funnel(document.getElementById("fun2")); splitStrip(document.getElementById("ss2")); }});
+
+S({kicker: "Comment", rail: {p: 2, st: [4]}, time: "1:00", q: 5,
+  title: "Une IA qui ne voit jamais la position retrouve-t-elle les mêmes zones ?",
+  body: `<div class="card" style="padding:10px 18px">${pipe(["Conditions de marche", "Jumeau numérique : arbres de décision boostés", "V<sub>rms</sub> normal prédit", "comparé au V<sub>rms</sub> mesuré", "<b>Écart = anomalie de voie</b>"])}</div>
+   <div class="row" style="grid-template-columns:.8fr 1.2fr"><div class="card"><div id="h2b"></div>
+     <p class="small">Réel contre prédit, ${f(testKm)} km de voie jamais vus. Test final : MAE ${mg(TE[SELK].mae_g)} mg · RMSE ${mg(TE[SELK].rmse_g)} mg · R² ${f(TE[SELK].r2, 2)} (validation : ${mg(VA[SELK].mae_g)} mg · ${mg(VA[SELK].rmse_g)} mg · ${f(VA[SELK].r2, 2)}).</p></div>
+   <div class="card"><h3>Ce que le jumeau change pour la maintenance</h3><div class="biz">
+     <b>Alerter à bord</b><span>${f(TW.cost.model_bytes / 1000)} Ko, ${f(TW.cost.predict_us_per_cell, 1)} µs par prédiction : tient dans un calculateur embarqué, sans serveur ni réseau.</span>
+     <b>Voie nouvelle</b><span>Un niveau attendu dès le premier passage. Sur ${f(testKm)} km jamais vus, il explique ${f(TE[SELK].r2 * 100)} % de la variance.</span>
+     ${lowGain == null ? "" : `<b>Basse vitesse</b><span>${f(lowGain)} % d'erreur en moins que la statistique sous 40 km/h.</span>`}
+     <b>Coût</b><span>${f(TW.cost.fit_s[SELK], 1)} s d'entraînement sur un ordinateur personnel : réentraîné à chaque campagne de mesure.</span>
+     <b>Confiance</b><span>${names(inputsUsed)} seulement ; jamais la position, donc aucun défaut appris comme « normal ».</span></div></div></div>`,
+  after: () => heat2d(document.getElementById("h2b"), TW.real_vs_pred.test, "Réel vs prédit, test final (g)")});
+
+S({kicker: "Comment", rail: {p: 2, st: [5]}, time: "0:45", q: 6,
+  title: `Les deux méthodes, indépendantes, trouvent les mêmes ${CMP.flagged_both.length} zones.`,
+  body: `<div class="card"><div class="l3d tall" id="l3c"></div><div class="l3bar" id="l3cb"></div></div>
+   <div class="row c4">${tile(`${CMP.flagged_both.length} / ${CMP.flagged_stats.length}`, "zones retrouvées par l'IA, sans lui dire où chercher")}${tile(f(CMP.spearman_z, 2), "accord des classements (Spearman)")}${tile(`${CMP.top10_common} / 10`, "premiers tronçons en commun")}${tile(`×${f(zMax.peak.excess_med, 1)}`, `excès sur ${zMax.name}, la zone la plus forte`)}</div>`,
+  after: () => line3d(document.getElementById("l3c"), document.getElementById("l3cb"), "tour")});
+
+S({kicker: "Comment", rail: {p: 2, st: [5]}, time: "0:20", q: 7,
+  title: "Au lieu de toute la ligne :",
+  body: `<div class="big1"><div class="n" id="big"></div><div class="l">de voie à inspecter, sur ${f(lineKm, 1)} km de ligne</div><div class="s">${ZONES.length} zones · ${ZONES.map(z => z.name).join(", ")}</div></div>`,
+  after: () => countUp(document.getElementById("big"), Math.round(lineKm * 1000), zoneM, " m")});
+
+S({kicker: "Comment", rail: {p: 2, st: [6]}, time: "1:15", q: 7,
+  title: "Rejouer la nuit : ce que reçoit le mainteneur.",
+  body: `<div class="card" style="display:flex;align-items:center;gap:22px"><a class="demo-go" href="demo.html" target="_blank" rel="noopener">Ouvrir le prototype</a><p>Une page autonome, sans serveur : rejouer un passage, la fiche preuve de chaque zone, l'ordre d'intervention.</p></div>
+   <div class="card"><h3>Carte de chaleur : D<sub>rel</sub> (g²·s) le long de la ligne, par tronçon puis par moteur</h3><div id="dh2"></div><div class="legend">${legendD}<span>g²·s</span><span>Plus foncé = moteur plus sollicité</span></div></div>
+   <div class="sowhat"><b>Ordre d'intervention, par D<sub>rel</sub></b>${byDrel.map((z, i) => `${i + 1}. ${z.name} (${span(z)})`).join(" · ")}</div>`,
+  after: () => drelMap(document.getElementById("dh2"))});
+
+S({kicker: "Comment", rail: {p: 2, st: [7, 8, 9]}, time: "0:55", q: 7,
+  title: "Ce que vous devez retenir.",
+  body: `<div class="col3"><div class="card"><h3>Validation</h3><ul><li>Règle miroir : ${f(mirMax)} alerte, pour tout seuil de ${f(mirLo)} à ${f(mirHi)}.</li><li>Sans n'importe lequel des ${f(sm.drop_pass.n_variants)} passages : ≥ ${f(sm.drop_pass.top_common_min)} des 10 premiers restent.</li><li>IA indépendante : ${CMP.top10_common} des 10 premiers en commun.</li></ul></div>
+   <div class="card"><h3>Limites</h3><ul><li>L'IA ne fait que ${f(gain * 100)} % de mieux que la courbe de vitesse (MAE de test).</li>${DIR.eastbound ? `<li>Sur le seul sens est, ${f(DIR.eastbound.top_common)} des 10 premiers restent.</li>` : ""}${oneCamp.length ? `<li>${oneCamp.map(z => z.name).join(" et ")} : vues par une seule campagne, un seul train.</li>` : ""}<li>Énergie : ${whTxt}, estimation CodeCarbon, pas une mesure.</li></ul></div>
+   <div class="card"><h3>Perspectives</h3><ul><li>Remesurer ${oneCamp.length ? oneCamp.map(z => z.name).join(" et ") : "les zones"} avec d'autres passages.</li><li>Un classement par sens de marche.</li><li>Le jumeau embarqué comme alerte : ${f(TW.cost.model_bytes / 1000)} Ko, ${f(TW.cost.predict_us_per_cell, 1)} µs par prédiction.</li></ul></div></div>
+   <div class="sowhat crit" style="margin-top:6px"><b>Ce que vous devez retenir</b><span class="value" style="font-size:21px">${ZONES.length} zones, ${f(zoneM)} m de voie, trouvées par deux méthodes indépendantes, expliquées en une phrase : chaque moteur comparé à lui-même, à la même vitesse.</span><span class="small" style="display:block;margin-top:4px">Les trois promesses du quoi tenues : explicable (une phrase), robuste (validation ci-dessus), coût faible (${f(totWall)} s, ${f(TW.cost.model_bytes / 1000)} Ko).</span></div>`});
+
+// ---------------------------------------------------------------- render
+// timed pitch first, annexes after; annex k keeps the question group of the page it was
+slides.forEach((s, i, a) => { if (s.annex && s.q == null) s.q = a.filter(t => t.annex).indexOf(s); });
+slides.sort((a, b) => a.annex - b.annex);
+slides.splice(slides.filter(s => !s.annex).length); // 10 slides at most; the detailed pages stay in the code
+const nTimed = slides.filter(s => !s.annex).length, secOf = t => { const [m, s] = String(t).split(":").map(Number); return m * 60 + s; };
+const mmss = v => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, "0")}`;
+const totalS = slides.filter(s => !s.annex).reduce((a, s) => a + secOf(s.time), 0);
+slides.forEach((s, i) => { s.cum = slides.slice(0, i + 1).filter(t => !t.annex).reduce((a, t) => a + secOf(t.time), 0);
+  if (s.annex) { s.kicker = `Annexe A${i - nTimed + 1} · ` + s.kicker.split(" · ").pop().replace(/^\d+\.\s*/, ""); s.time = "annexe"; } });
+document.getElementById("deck").innerHTML = slides.map((s, i) => `<section class="slide${s.annex ? " annex" : ""}" id="s${i + 1}">${s.rail ? rail(s.rail) : `<div class="kicker">${s.kicker}</div>`}${i ? `<h2>${s.title}</h2>` : `<h1>${s.title}</h1>`}${s.lead ? `<p class="lead">${s.lead}</p>` : ""}<div class="body">${s.body}</div><div class="foot"><span>Data Challenge IA Pau 2026 · Alstom</span><span>${s.annex ? `A${i - nTimed + 1}` : `${i + 1} / ${nTimed}`}</span></div></section>`).join("");
+slides.forEach(s => s.after && s.after());
+const secs = [...document.querySelectorAll(".slide")];
+// cards rise in, one after the other, the first time a slide is shown (not in print, not with reduced motion)
+document.body.classList.add("anim");
+secs.forEach(sec => sec.querySelectorAll(".card, .sowhat").forEach((c, i) => c.style.setProperty("--i", Math.min(i, 8))));
+const seenObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); seenObs.unobserve(e.target); } }), {threshold: .3});
+secs.forEach(s => seenObs.observe(s));
+const current = () => secs.reduce((b, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(secs[b].getBoundingClientRect().top) ? i : b, 0);
+addEventListener("keydown", e => { if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  document.body.classList.add("started");
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); secs[Math.min(secs.length - 1, current() + 1)].scrollIntoView(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); secs[Math.max(0, current() - 1)].scrollIntoView(); }
+  if (e.key === "p" || e.key === "P") print(); });
+</script>
+</body>
+</html>

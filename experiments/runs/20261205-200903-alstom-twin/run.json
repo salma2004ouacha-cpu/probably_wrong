@@ -1,0 +1,284 @@
+{
+  "run_id": "20261205-200903-alstom-twin",
+  "name": "alstom-twin",
+  "hypothesis": "Method B: a gradient-boosted twin of normal running (speed, acceleration, curvature, distance to stop, direction, motor) predicts Vrms on unseen track better than the speed curve alone, and its residuals flag the same critical 20 m segments as method A.",
+  "status": "ok",
+  "error": null,
+  "started_at": "2026-12-05T20:09:03+01:00",
+  "config": {
+    "test_blocks": [
+      -2,
+      2
+    ],
+    "max_iter": 200,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "seed": 20261205,
+    "perm_repeats": 5,
+    "perm_sample": 20000,
+    "hist_bins": 36,
+    "stats_config": {
+      "expected": "curve",
+      "target": "vrms_g",
+      "cells_per_bin": 150,
+      "min_bins": 6,
+      "max_bins": 40,
+      "min_edge_s": 2.0,
+      "z_star": 3.0,
+      "speed_classes": [
+        40.0,
+        55.0,
+        70.0
+      ],
+      "n_min": 12,
+      "tau": 0.6931471805599453,
+      "lam": 2.0,
+      "m_star": 2,
+      "min_unit_obs": 3,
+      "crest_q": 0.99,
+      "crest_q_extreme": 0.999,
+      "shock_recurrent": 0.25,
+      "r_sustained": 0.5,
+      "accel_thr": 0.15,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "gmm_k": 4,
+      "top_k": 10
+    },
+    "split": "final test = blocks [-2, 2]; validation and anomaly map = leave-one-1km-block-out"
+  },
+  "config_sha256": "137f4b90579ab64bed3283a6351fc5923deaa2b5b898dc4e9bb2951ef5cf8725",
+  "data": {
+    "paths": [
+      "data/processed/cells.csv"
+    ],
+    "n_files": 1,
+    "total_bytes": 12912776,
+    "sha256": "09c8419062216dddc89478d3d2cfe0f6cae5eceaee40145f7c45c3c7d2a92f6c"
+  },
+  "environment": {
+    "python": "3.12.15",
+    "host": {
+      "system": "Darwin",
+      "release": "25.6.0",
+      "machine": "arm64",
+      "processor": "arm",
+      "in_docker": false,
+      "cpu_count": 10
+    },
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "codecarbon": "3.3.3"
+    },
+    "uv_lock_sha256": "288ac104cd3f586e9540459b7d6810c9cb2e2710591e651937721bd52ddecfef",
+    "git_commit": "c21b2591eb80",
+    "git_dirty": true
+  },
+  "resources": {
+    "wall_s": 36.7626,
+    "cpu_s": 264.7393,
+    "peak_rss_mb": 359.1,
+    "energy": {
+      "method": "codecarbon",
+      "measured": false,
+      "energy_kwh": 0.000847493867450777,
+      "co2_kg": 3.51201458671602e-05,
+      "details": {
+        "aggregation": "sum of phases; time outside phases not metered",
+        "cpu_model": "Apple M5",
+        "cpu_count": 10,
+        "cpu_mode": "cpu_load",
+        "cpu_tdp_w": 85,
+        "cpu_tdp_is_generic": true
+      }
+    },
+    "phases": [
+      {
+        "name": "prepare",
+        "wall_s": 0.3642,
+        "cpu_s": 0.3639,
+        "peak_rss_mb_so_far": 295.2,
+        "energy": {
+          "method": "codecarbon",
+          "measured": false,
+          "energy_kwh": 1.0614485048393771e-06,
+          "co2_kg": 4.3986426040543786e-08,
+          "details": {
+            "country_iso_code": "FRA",
+            "cpu_energy": 6.289892698226549e-07,
+            "ram_energy": 4.3245923501672226e-07,
+            "gpu_energy": 0.0,
+            "cpu_power": 8.6115160348952,
+            "ram_power": 6.0,
+            "cpu_model": "Apple M5",
+            "cpu_count": 10,
+            "tracking_mode": "machine",
+            "codecarbon_version": "3.3.3",
+            "duration": 0.25506020899047144,
+            "cpu_mode": "cpu_load",
+            "cpu_tdp_w": 85,
+            "cpu_tdp_is_generic": true
+          }
+        }
+      },
+      {
+        "name": "validation",
+        "wall_s": 24.8487,
+        "cpu_s": 178.332,
+        "peak_rss_mb_so_far": 315.4,
+        "energy": {
+          "method": "codecarbon",
+          "measured": false,
+          "energy_kwh": 0.00061642086657935,
+          "co2_kg": 2.554448071104826e-05,
+          "details": {
+            "country_iso_code": "FRA",
+            "cpu_energy": 0.0005750071913710359,
+            "ram_energy": 4.141367520831409e-05,
+            "gpu_energy": 0.0,
+            "cpu_power": 33.50987763162622,
+            "ram_power": 6.0,
+            "cpu_model": "Apple M5",
+            "cpu_count": 10,
+            "tracking_mode": "machine",
+            "codecarbon_version": "3.3.3",
+            "duration": 24.848360917007085,
+            "cpu_mode": "cpu_load",
+            "cpu_tdp_w": 85,
+            "cpu_tdp_is_generic": true
+          }
+        }
+      },
+      {
+        "name": "final_test",
+        "wall_s": 1.8696,
+        "cpu_s": 17.3628,
+        "peak_rss_mb_so_far": 317.5,
+        "energy": {
+          "method": "codecarbon",
+          "measured": false,
+          "energy_kwh": 4.7249837713308086e-05,
+          "co2_kg": 1.9580332748394884e-06,
+          "details": {
+            "country_iso_code": "FRA",
+            "cpu_energy": 4.413454903167606e-05,
+            "ram_energy": 3.1152886816319844e-06,
+            "gpu_energy": 0.0,
+            "cpu_power": 46.382408223719665,
+            "ram_power": 6.0,
+            "cpu_model": "Apple M5",
+            "cpu_count": 10,
+            "tracking_mode": "machine",
+            "codecarbon_version": "3.3.3",
+            "duration": 1.8692450419766828,
+            "cpu_mode": "cpu_load",
+            "cpu_tdp_w": 85,
+            "cpu_tdp_is_generic": true
+          }
+        }
+      },
+      {
+        "name": "explain",
+        "wall_s": 0.3921,
+        "cpu_s": 3.7708,
+        "peak_rss_mb_so_far": 317.6,
+        "energy": {
+          "method": "codecarbon",
+          "measured": false,
+          "energy_kwh": 9.839442145422581e-06,
+          "co2_kg": 4.077464825063133e-07,
+          "details": {
+            "country_iso_code": "FRA",
+            "cpu_energy": 9.186582630416572e-06,
+            "ram_energy": 6.528595150060299e-07,
+            "gpu_energy": 0.0,
+            "cpu_power": 53.98913319179576,
+            "ram_power": 6.0,
+            "cpu_model": "Apple M5",
+            "cpu_count": 10,
+            "tracking_mode": "machine",
+            "codecarbon_version": "3.3.3",
+            "duration": 0.39180158299859613,
+            "cpu_mode": "cpu_load",
+            "cpu_tdp_w": 85,
+            "cpu_tdp_is_generic": true
+          }
+        }
+      },
+      {
+        "name": "anomalies",
+        "wall_s": 9.1296,
+        "cpu_s": 64.7536,
+        "peak_rss_mb_so_far": 359.0,
+        "energy": {
+          "method": "codecarbon",
+          "measured": false,
+          "energy_kwh": 0.00017292227250785693,
+          "co2_kg": 7.1658989727255925e-06,
+          "details": {
+            "country_iso_code": "FRA",
+            "cpu_energy": 0.0001577069154244953,
+            "ram_energy": 1.5215357083361594e-05,
+            "gpu_energy": 0.0,
+            "cpu_power": 55.35584733550254,
+            "ram_power": 6.0,
+            "cpu_model": "Apple M5",
+            "cpu_count": 10,
+            "tracking_mode": "machine",
+            "codecarbon_version": "3.3.3",
+            "duration": 9.129349625000032,
+            "cpu_mode": "cpu_load",
+            "cpu_tdp_w": 85,
+            "cpu_tdp_is_generic": true
+          }
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "validation.speed_curve.mae_g": 0.03925,
+    "validation.speed_curve.rmse_g": 0.05806,
+    "validation.speed_curve.r2": 0.8579,
+    "validation.speed_curve.r2_log": 0.7821,
+    "validation.twin_speed_only.mae_g": 0.03969,
+    "validation.twin_speed_only.rmse_g": 0.05809,
+    "validation.twin_speed_only.r2": 0.8577,
+    "validation.twin_speed_only.r2_log": 0.785,
+    "validation.twin_all_inputs.mae_g": 0.04034,
+    "validation.twin_all_inputs.rmse_g": 0.05835,
+    "validation.twin_all_inputs.r2": 0.8565,
+    "validation.twin_all_inputs.r2_log": 0.774,
+    "validation.twin_conditions.mae_g": 0.03807,
+    "validation.twin_conditions.rmse_g": 0.05552,
+    "validation.twin_conditions.r2": 0.8701,
+    "validation.twin_conditions.r2_log": 0.8038,
+    "test.speed_curve.mae_g": 0.03403,
+    "test.speed_curve.rmse_g": 0.04903,
+    "test.speed_curve.r2": 0.8781,
+    "test.speed_curve.r2_log": 0.8257,
+    "test.twin_speed_only.mae_g": 0.03519,
+    "test.twin_speed_only.rmse_g": 0.04958,
+    "test.twin_speed_only.r2": 0.8753,
+    "test.twin_speed_only.r2_log": 0.822,
+    "test.twin_all_inputs.mae_g": 0.03538,
+    "test.twin_all_inputs.rmse_g": 0.04924,
+    "test.twin_all_inputs.r2": 0.877,
+    "test.twin_all_inputs.r2_log": 0.8228,
+    "test.twin_conditions.mae_g": 0.0331,
+    "test.twin_conditions.rmse_g": 0.04702,
+    "test.twin_conditions.r2": 0.8879,
+    "test.twin_conditions.r2_log": 0.8444,
+    "compare.spearman_z": 0.855,
+    "compare.top10_common": 8,
+    "compare.n_flagged_twin": 4,
+    "compare.n_flagged_both": 4,
+    "cost.model_bytes": 408130,
+    "cost.predict_us_per_cell": 1.38
+  },
+  "notes": []
+}

@@ -1,0 +1,37 @@
+# --- Challenge data: confidential (rule R5). Never commit. ---
+data/*
+!data/README.md
+# Notes that paraphrase confidential challenge documents stay local too.
+*.confidential.md
+
+# Run outputs: run.json files are committed as evidence; artifacts (models,
+# predictions, plots built from raw data) stay local.
+experiments/runs/*/artifacts/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.pkl
+*.parquet
+*.npz
+*.npy
+
+# Energy-tool scratch output
+emissions.csv
+.codecarbon.config
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

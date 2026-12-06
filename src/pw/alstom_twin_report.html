@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude IA — jumeau numérique — Probably Wrong</title>
+<style>
+/*__STYLE__*/
+/*__PITCH_STYLE__*/
+table.dense{font-size:12.5px} table.dense td, table.dense th{padding:4px 7px}
+.flow4{display:grid; grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr; align-items:stretch}
+.flow4 .arrow{display:flex; align-items:center; justify-content:center; color:var(--ink2); font-size:22px}
+.flow4 .card h3{font-size:16px} .flow4 .card p{font-size:14px}
+.ok{color:var(--blue); font-weight:700} .no{color:var(--crit); font-weight:700}
+@media (max-width:900px){ .flow4{grid-template-columns:1fr} .flow4 .arrow{transform:rotate(90deg); height:24px} }
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<div id="tip" role="status"></div>
+<div id="notes" aria-live="polite"></div>
+<div class="nav">← → naviguer · P imprimer</div>
+<script>
+const D = /*__DATA__*/null;
+const R = D.report, RUN = D.run, P = R.profile, CFG = R.config, TW = D.twin, TRUN = D.twin_run;
+//__SHARED__
+//__PITCH__
+// ------------------------------------------------------------ twin deck data
+const MC = TW.config, SP = TW.split, COST = TW.cost;
+const mg = v => f(v * 1000, 1) + " mg";
+const order = ["speed_curve", "twin_speed_only", "twin_all_inputs", "twin_conditions"].filter(k => VA[k]);
+const blockSpan = b => `PK ${f(b, 0)} → ${f(b + 1, 0)}`;
+const PHYS = {
+  speed_kmh: ["Vitesse", "Plus le train va vite, plus le moteur tourne vite et vibre fort."],
+  accel_train_ms2: ["Accélération", "Couple demandé au moteur : traction, croisière ou freinage."],
+  direction: ["Sens de marche", "Le bogie et le moteur sont orientés différemment selon le sens."],
+  unit_code: ["Moteur", "Chaque moteur et chaque capteur a son propre niveau de base."],
+  curvature_per_km: ["Courbure", "Contact roue-rail en courbe."],
+  dist_to_stop_m: ["Distance à l'arrêt", "Freinage et appareils de voie près des stations."]};
+const twinZ = ZONES.map(z => ({z, t: TF.get(z.peak_segment_id) || {}}));
+const z1 = twinZ[0] || {z: {peak: {}}, t: {}};
+
+// ----------------------------------------------------------- twin deck charts
+function dotPlot(el, rows) {
+  const W = 620, rh = 52, m = {l: 200, r: 24, t: 34, b: 44}, H = m.t + rows.length * rh + m.b;
+  const vals = rows.flatMap(r => [r.v, r.t]), lo = Math.floor(Math.min(...vals) * 500) / 500, hi = Math.ceil(Math.max(...vals) * 500) / 500;
+  const x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Erreur moyenne en validation et au test, par modèle">`;
+  s += `<circle cx="${m.l}" cy="12" r="6" fill="${BLUE()}"/><text x="${m.l + 12}" y="16">validation (choix du modèle)</text><rect x="${m.l + 210}" y="6" width="12" height="12" rx="2" fill="${css("--crit")}"/><text x="${m.l + 228}" y="16">test final (ouvert après)</text>`;
+  for (let v = lo; v <= hi + 1e-9; v += 0.002) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--grid")}"/><text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${f(v * 1000)}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">erreur moyenne MAE (milli-g) · plus à gauche = meilleur</text>`;
+  rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+    s += `<text x="${m.l - 12}" y="${y - 2}" text-anchor="end" style="fill:${css("--ink")};font-size:13px;font-weight:${r.sel ? 700 : 400}">${esc(r.label)}</text><text x="${m.l - 12}" y="${y + 13}" text-anchor="end" style="font-size:11px">${esc(r.sub)}</text>`;
+    s += `<line x1="${x(r.t)}" x2="${x(r.v)}" y1="${y}" y2="${y}" stroke="${css("--axis")}" stroke-width="1.5"/>`;
+    s += `<rect x="${x(r.t) - 6}" y="${y - 6}" width="12" height="12" rx="2" fill="${css("--crit")}"/><circle cx="${x(r.v)}" cy="${y}" r="6.5" fill="${BLUE()}"/>`;
+    s += `<text x="${x(r.t)}" y="${y - 11}" text-anchor="middle" style="font-size:11px">${f(r.t * 1000, 1)}</text><text x="${x(r.v)}" y="${y - 11}" text-anchor="middle" style="font-size:11px">${f(r.v * 1000, 1)}</text>`; });
+  el.innerHTML = s + "</svg>";
+}
+// Illustration only (no data): an AI that knows the place learns the defect as "normal".
+function placeSketch(el) {
+  const W = 620, H = 330, peak = (y0, k) => `M20 ${y0} L330 ${y0} L350 ${y0 - 20 * k} L370 ${y0 - 70 * k} L390 ${y0 - 70 * k} L410 ${y0 - 20 * k} L430 ${y0} L600 ${y0}`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma illustratif : une IA qui connaît le lieu cache le défaut">`;
+  s += `<text class="lbl" x="20" y="16">Si l'IA connaît le lieu (courbure, distance à l'arrêt)</text>`;
+  s += `<path d="${peak(120, 1)}" fill="none" stroke="${css("--crit")}" stroke-width="2.5" stroke-linejoin="round"/><path d="${peak(125, 1)}" fill="none" stroke="${BLUE()}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  s += `<text x="440" y="56" style="fill:${css("--ink")};font-size:13px">attendu ≈ mesuré</text><text x="440" y="73">excès ×1 : défaut caché</text>`;
+  s += `<text class="lbl" x="20" y="176">Si l'IA ne connaît que la marche du train (retenue)</text>`;
+  s += `<path d="M330 280 L350 260 L370 210 L390 210 L410 260 L430 280 Z" fill="${css("--crit")}" opacity=".15"/><path d="${peak(280, 1)}" fill="none" stroke="${css("--crit")}" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 284 L600 284" fill="none" stroke="${BLUE()}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  s += `<text x="440" y="216" style="fill:${css("--ink")};font-size:13px">mesuré ÷ attendu</text><text x="440" y="233">excès fort : zone signalée</text>`;
+  s += `<line x1="20" y1="314" x2="48" y2="314" stroke="${css("--crit")}" stroke-width="2.5"/><text x="54" y="318">vibration mesurée</text><line x1="200" y1="314" x2="228" y2="314" stroke="${BLUE()}" stroke-width="2.5" stroke-dasharray="6 4"/><text x="234" y="318">niveau attendu par l'IA</text><text x="${W}" y="318" text-anchor="end">schéma, pas des données</text>`;
+  el.innerHTML = s + "</svg>";
+}
+function impBars(el) {
+  const rows = TW.importance, W = 620, rh = 40, m = {l: 170, r: 80, t: 6}, H = m.t + rows.length * rh + 6, mx = Math.max(...rows.map(r => r.mae_log_increase));
+  const x = v => m.l + v / mx * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Importance des entrées par permutation">`;
+  rows.forEach((r, i) => { const y = m.t + i * rh + 8, w = x(r.mae_log_increase) - m.l;
+    s += `<text x="${m.l - 10}" y="${y + 15}" text-anchor="end" style="fill:${css("--ink")};font-size:13px">${esc(r.label)}</text>`;
+    s += `<path d="M${m.l} ${y}h${Math.max(w - 4, 0)}q4 0 4 4v14q0 4 -4 4h${-Math.max(w - 4, 0)}z" fill="${BLUE()}"/><text class="lbl" x="${x(r.mae_log_increase) + 8}" y="${y + 15}">+${pct(r.mae_log_increase)}</text>`; });
+  el.innerHTML = s + "</svg>";
+}
+
+// ---------------------------------------------------------------- slides
+const slides = [];
+const S = (o) => slides.push(o);
+const tile = (n, l) => `<div class="card tile"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+const span = z => `${pk(z.pk_from_m)} → ${f(z.pk_to_m / 1000, 2)}`;
+const legendAB = `<div class="legend"><span><i class="sq" style="background:var(--ref)"></i>Statistique (A, courbe de vitesse)</span><span><i class="sq" style="background:var(--blue)"></i>IA retenue (B)</span></div>`;
+const below40 = sit.below_40 ? (1 - (Math.exp(sit.below_40[SELK]) - 1) / (Math.exp(sit.below_40[A]) - 1)) * 100 : null;
+
+// 1 ─ the answer
+S({kicker: "Data Challenge IA Pau 2026 · Alstom · Méthode B : IA", title: `Un jumeau numérique du moteur sain prédit son Vrms normal et retrouve seul les ${CMP.flagged_twin.length} zones critiques.`,
+  lead: "L'IA apprend ce que vibre un moteur de traction en bon état selon la façon dont roule le train. Tout écart durable à cette prédiction désigne un endroit de la voie à inspecter.",
+  body: `<div class="row c4">${tile(mg(TE[SELK].mae_g), `erreur moyenne sur ${f(SP.test_blocks.length)} km de voie jamais vus (R² ${f(TE[SELK].r2, 2)})`)}${tile(`${CMP.flagged_both.length} / ${CMP.flagged_stats.length}`, "zones signalées par l'IA, les mêmes que la statistique")}${tile(f(COST.model_bytes / 1000) + " Ko", `modèle complet, ${f(COST.predict_us_per_cell, 1)} µs par prédiction`)}${tile(f(TRUN.wall_s, 0) + " s", "toute l'étude IA sur un portable, validation comprise")}</div>
+   <div class="sowhat"><b>À retenir</b>Deux méthodes indépendantes, la même liste de zones. L'IA prédit un peu mieux que la courbe de vitesse (−${f(gain * 100)} % d'erreur au test), surtout à basse vitesse${below40 == null ? "" : ` (−${f(below40)} % sous 40 km/h)`}, et son modèle est assez léger pour être embarqué.</div>`});
+
+// 2 ─ the principle
+S({kicker: "Principe", title: "Prédire le normal, puis mesurer l'écart : la même règle de décision que l'étude statistique.",
+  body: `<div class="flow4">
+   <div class="card"><h3>1 · Conditions de marche</h3><p>${inputsUsed.map(k => FN[k]).join(", ")}. Rien sur la position.</p></div><div class="arrow">→</div>
+   <div class="card"><h3>2 · Jumeau numérique</h3><p>Arbres de gradient boosting : Vrms attendu d'un moteur sain dans ces conditions.</p></div><div class="arrow">→</div>
+   <div class="card"><h3>3 · Écart</h3><p>Excès = Vrms mesuré ÷ Vrms prédit, pour chaque mesure de 20 m.</p></div><div class="arrow">→</div>
+   <div class="card"><h3>4 · Décision</h3><p>Médiane par tronçon, score z, bootstrap sur les passages et les 4 conditions de signalement de la méthode A.</p></div></div>
+   <div class="row c2"><div class="card"><h3>Ce que l'IA apprend</h3><p>Comment la vibration d'un moteur dépend de sa vitesse, de son couple (accélération) et du sens de marche, moteur par moteur. Une seule loi pour toute la ligne.</p></div>
+   <div class="card"><h3>Ce qu'elle ne voit jamais</h3><p>La position, la courbure et la distance à l'arrêt (sinon elle apprend les défauts), le gyroscope et les thermocouples (exclus par les règles du challenge), et le kilomètre qu'elle juge.</p></div></div>
+   <div class="sowhat"><b>Différence avec la méthode A</b>A compare à une courbe de vitesse propre à chaque moteur. B ajoute l'accélération et le sens de marche, et donne un niveau attendu dès le premier passage sur une voie nouvelle.</div>`});
+
+// 3 ─ data, target, inputs
+S({kicker: "Données et cible", title: `${f(SP.n_cells)} mesures, une cible : le logarithme du Vrms.`,
+  body: `<div class="row c12"><div style="display:flex;flex-direction:column;gap:12px">
+   <div class="row c2">${tile(f(SP.n_cells), "mesures : moteur × passage × tronçon de 20 m")}${tile(f(TW.units.length), `moteurs, ${f(R.cells.n_passes)} passages`)}</div>
+   <div class="card"><h3>Pourquoi ln Vrms ?</h3><p>Les effets sont multiplicatifs : un moteur ou une vitesse « ×1,5 ». Le log rend l'erreur comparable entre petites et grandes vibrations, et se lit en pourcentage. Les métriques sont ensuite calculées en g, sur la prédiction remise à l'échelle.</p></div></div>
+   <div class="card"><h3>Les ${allInputs.length} entrées testées</h3><table class="dense"><thead><tr><th>Entrée</th><th>Sens physique</th><th>Retenue</th></tr></thead><tbody>
+   ${allInputs.map(k => `<tr${inputsUsed.includes(k) ? ' class="sel"' : ""}><td>${esc((PHYS[k] || [FN[k] || k])[0])}</td><td>${esc((PHYS[k] || ["", ""])[1])}</td><td>${inputsUsed.includes(k) ? '<span class="ok">oui</span>' : '<span class="no">non</span> : désigne un lieu'}</td></tr>`).join("")}
+   </tbody></table><p class="small" style="margin-top:8px">Exclues d'office : gyroscope et thermocouples (règles du challenge). La température ne sert qu'en contrôle, dans l'étude statistique.</p></div></div>`});
+
+// 4 ─ the split
+S({kicker: "Généralisation", title: "Jamais de tirage aléatoire : la voie est découpée en kilomètres.",
+  body: `<div class="card"><h3>Blocs de 1 km · foncé = test final, mis de côté avant tout réglage · ▲ arrêt</h3><div id="ss"></div></div>
+   <div class="card"><table class="dense"><thead><tr><th>Usage</th><th>Voie utilisée</th><th class="num">Mesures</th><th>Rôle</th></tr></thead><tbody>
+   <tr><td><b>Test final</b></td><td>${SP.test_pk_m.map(([a, b]) => `PK ${f(a / 1000)} → ${f(b / 1000)} km`).join(" et ")}</td><td class="num">${f(SP.n_test)}</td><td>Ouvert une seule fois, après le choix du modèle.</td></tr>
+   <tr><td><b>Validation</b></td><td>${f(SP.dev_blocks.length)} autres km, chacun prédit par un modèle entraîné sur les ${f(SP.dev_blocks.length - 1)} autres</td><td class="num">${f(SP.n_dev)}</td><td>Choisit le modèle et ses entrées.</td></tr>
+   <tr><td><b>Carte des anomalies</b></td><td>Les ${f(SP.dev_blocks.length + SP.test_blocks.length)} km, chacun prédit sans lui-même</td><td class="num">${f(SP.n_cells)}</td><td>Calcule l'excès de chaque tronçon.</td></tr></tbody></table></div>
+   <div class="sowhat"><b>Pourquoi pas un tirage aléatoire ?</b>Deux tronçons voisins, ou deux passages au même endroit, se ressemblent. Avec un tirage aléatoire, le modèle aurait déjà vu presque la même mesure : son score serait gonflé et il apprendrait les lieux. Bloquer par kilomètre mesure ce qui compte, la prédiction sur une voie inconnue.</div>`,
+  after: () => splitStrip(document.getElementById("ss"))});
+
+// 5 ─ model choice
+S({kicker: "Choix du modèle", title: "Quatre candidats, choisis sur la validation seule.",
+  body: `<div class="row c21"><div class="card"><h3>Validation (${f(SP.n_dev)} mesures, chaque km prédit sans lui-même)</h3><table><thead><tr><th>Modèle</th><th>Entrées</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">R²</th><th class="num">Erreur médiane</th><th class="num">Entraînement</th></tr></thead><tbody>
+   ${order.map(k => { const ins = {speed_curve: "vitesse, par moteur", twin_speed_only: "vitesse, moteur", twin_all_inputs: "les 6", twin_conditions: inputsUsed.length + " : sans lieu"}[k];
+     return `<tr${k === SELK ? ' class="sel"' : ""}><td>${MODEL[k]}${k === SELK ? " ✓" : ""}</td><td>${ins}</td><td class="num">${mg(VA[k].mae_g)}</td><td class="num">${mg(VA[k].rmse_g)}</td><td class="num">${f(VA[k].r2, 3)}</td><td class="num">${f(VA[k].mape_pct, 1)} %</td><td class="num">${f(COST.fit_s[k], 2)} s</td></tr>`; }).join("")}
+   </tbody></table><p class="small" style="margin-top:8px">MAE : erreur absolue moyenne. RMSE : racine de l'erreur quadratique moyenne. R² : part de la variance du Vrms expliquée. Erreur médiane : écart relatif médian entre mesuré et prédit.</p></div>
+   <div style="display:flex;flex-direction:column;gap:12px"><div class="card"><h3>Le modèle retenu</h3><p>HistGradientBoosting de scikit-learn (licence BSD-3-Clause) : ${f(MC.max_iter)} arbres, ${f(MC.max_leaf_nodes)} feuilles, au moins ${f(MC.min_samples_leaf)} mesures par feuille, pas d'apprentissage ${f(MC.learning_rate, 2)}, pénalité L2 ${f(MC.l2_regularization)}, graine ${MC.seed}.</p></div>
+   <div class="sowhat"><b>Règle de choix</b>La plus petite MAE de validation. Les feuilles larges (≥ ${f(MC.min_samples_leaf)} mesures) empêchent le modèle d'apprendre un passage ou un lieu particulier.</div></div></div>`});
+
+// 6 ─ why the place inputs are out
+const dotRows = ["twin_all_inputs", SELK, A].filter(k => VA[k]).map(k => ({label: {twin_all_inputs: "IA + courbure, arrêt", speed_curve: "Courbe de vitesse"}[k] || "IA retenue", sub: {twin_all_inputs: "les 6 entrées", speed_curve: "méthode A, référence"}[k] || `${inputsUsed.length} conditions de marche`, v: VA[k].mae_g, t: TE[k].mae_g, sel: k === SELK}));
+S({kicker: "Choix des entrées", title: "Courbure et distance à l'arrêt écartées : elles dégradent la prédiction et cacheraient les défauts.",
+  body: `<div class="row c2"><div class="card"><h3>1 · Mesuré : avec elles, l'IA se trompe davantage sur une voie inconnue</h3><div id="dp"></div></div>
+   <div class="card"><h3>2 · Principe : avec elles, l'IA apprendrait les défauts</h3><div id="sk"></div></div></div>
+   <div class="sowhat"><b>Lecture</b>Courbure et distance à l'arrêt désignent presque un endroit. Les arbres s'en servent pour retenir « ici, ça vibre comme ça » : sur un kilomètre inconnu, ces souvenirs ne servent à rien (graphique 1). Et une IA qui connaît les lieux trouve normal le pic d'une zone abîmée (schéma 2). Dans notre carte, chaque km est jugé par un modèle qui ne l'a jamais vu, ce qui limite ce second risque ; il devient réel pour une IA entraînée sur toute la ligne puis embarquée.<span class="hyp">interprétation</span></div>`,
+  after: () => { dotPlot(document.getElementById("dp"), dotRows); placeSketch(document.getElementById("sk")); }});
+
+// 7 ─ test performance
+S({kicker: "Performance sur la voie jamais vue", title: `Test final : ${mg(TE[SELK].mae_g)} d'erreur moyenne, la moitié des prédictions à moins de ${f(TE[SELK].mape_pct, 1)} % du réel.`,
+  body: `<div class="row c3"><div class="card"><div id="h2"></div></div><div class="card"><div id="eh"></div><div class="legend"><span><i class="sq" style="background:var(--blue)"></i>test</span><span><i class="sq" style="background:var(--ink)"></i>validation</span></div></div>
+   <div class="card"><h3>Test final (${f(SP.n_test)} mesures)</h3><table class="dense"><thead><tr><th>Modèle</th><th class="num">MAE (mg)</th><th class="num">RMSE (mg)</th><th class="num">R²</th></tr></thead><tbody>
+   ${order.map(k => `<tr${k === SELK ? ' class="sel"' : ""}><td>${MODEL[k]}</td><td class="num">${f(TE[k].mae_g * 1000, 1)}</td><td class="num">${f(TE[k].rmse_g * 1000, 1)}</td><td class="num">${f(TE[k].r2, 3)}</td></tr>`).join("")}</tbody></table></div></div>
+   <div class="sowhat"><b>Lecture</b>Les points suivent la diagonale (prédit = mesuré) sur toute la plage de Vrms. Les erreurs sont centrées sur ×1 et le test se comporte comme la validation : pas de sur-apprentissage visible. Gain sur la courbe de vitesse : −${f(gain * 100)} % de MAE, modeste en moyenne.</div>`,
+  after: () => { heat2d(document.getElementById("h2"), TW.real_vs_pred.test, "Réel (vertical) contre prédit (horizontal), test"); errHist(document.getElementById("eh")); }});
+
+// 8 ─ explainability
+const rowsSit = [["below_40", "Sous 40 km/h"], ["braking", "Freinage"], ["traction", "Traction"], ["near_stop", "À moins de 150 m d'un arrêt"], ["cruise", "Croisière"], ["above_70", "Au-dessus de 70 km/h"]]
+  .filter(([k]) => sit[k]).map(([k, label]) => ({label: `${label} (${f(sit[k].n)})`, a: sit[k][A], b: sit[k][SELK]}));
+S({kicker: "Explicabilité", title: "Le moteur et la vitesse portent la prédiction ; l'accélération l'affine là où la vitesse ne suffit pas.",
+  body: `<div class="row c2"><div class="card"><h3>Importance par permutation (test)</h3><div id="ib"></div><p class="small">Erreur supplémentaire quand on mélange les valeurs d'une entrée entre les mesures : plus la barre est longue, plus le modèle en dépend.</p></div>
+   <div class="card"><h3>Erreur médiane de prédiction, par situation (validation)</h3><div id="sb"></div>${legendAB}</div></div>
+   <div class="sowhat"><b>Lecture</b>Chaque moteur a son propre niveau : c'est l'entrée la plus utile, avant la vitesse. L'accélération pèse peu en moyenne mais fait baisser l'erreur sous 40 km/h. Près des arrêts, l'IA fait un peu moins bien que la courbe de vitesse : la statistique reste la référence à ces endroits.</div>`,
+  after: () => { impBars(document.getElementById("ib")); situBars(document.getElementById("sb"), rowsSit); }});
+
+// 9 ─ anomaly map
+S({kicker: "Détection d'anomalies", title: `Les ${CMP.flagged_both.length} mêmes tronçons signalés par l'IA et par la statistique.`,
+  body: `<div class="btns" id="mb"></div><div class="card"><div id="pm"></div></div>
+   <div class="row c21"><div class="card"><table class="dense"><thead><tr><th>Zone</th><th>Position</th><th class="num">Excès A [IC 95 %]</th><th class="num">Excès B [IC 95 %]</th><th class="num">z A</th><th class="num">z B</th><th class="num">Moteurs d'accord (B)</th></tr></thead><tbody>
+   ${twinZ.map(({z, t}) => `<tr><td><b>${z.name}</b></td><td>${span(z)}</td><td class="num">×${f(z.peak.excess_med, 2)} [${f(z.peak.excess_lo, 2)}–${f(z.peak.excess_hi, 2)}]</td><td class="num">${t.excess_med ? `×${f(t.excess_med, 2)} [${f(t.excess_lo, 2)}–${f(t.excess_hi, 2)}]` : "–"}</td><td class="num">${f(z.peak.z, 1)}</td><td class="num">${f(t.z, 1)}</td><td class="num">${t.A == null ? "–" : `${f(t.A)} / ${f(t.n_units)}`}</td></tr>`).join("")}</tbody></table></div>
+   <div class="card"><h3>Accord sur ${f(CMP.n)} tronçons classés</h3><table class="dense"><tbody><tr><td>Corrélation de rang des scores z</td><td class="num">${f(CMP.spearman_z, 2)}</td></tr><tr><td>Top 10 en commun</td><td class="num">${f(CMP.top10_common)} / 10</td></tr><tr><td>Top 20 en commun</td><td class="num">${f(CMP.top20_common)} / 20</td></tr><tr><td>Tronçons signalés en commun</td><td class="num">${f(CMP.flagged_both.length)} / ${f(CMP.flagged_stats.length)}</td></tr></tbody></table></div></div>`,
+  after: () => { const M = [["excess_twin", "B · IA", {y0: 0, d: 1, ref: 1, refLabel: "×1 = prédit", label: "Excès B : mesuré ÷ prédit par le jumeau (×)", flagKey: "flagged_twin"}],
+      ["excess_med", "A · statistique", {y0: 0, d: 1, ref: 1, refLabel: "×1 = habituel", label: "Excès A : mesuré ÷ habituel à cette vitesse (×)"}]];
+    const mb = document.getElementById("mb"), draw = i => { profile(document.getElementById("pm"), M[i][0], {h: 250, ...M[i][2]}); mb.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === i)); };
+    mb.innerHTML = M.map((q, i) => `<button data-i="${i}">${q[1]}</button>`).join(""); mb.addEventListener("click", e => { if (e.target.dataset.i) draw(+e.target.dataset.i); }); draw(0); }});
+
+// 10 ─ where they disagree
+const dis = TW.disagreements, disRows = rows => rows.slice(0, 5).map(r => `<tr><td>${pk(r.pk_m)}</td><td class="num">${f(r.z, 1)}</td><td class="num">${f(r.z_stat, 1)}</td><td class="num">${f(r.speed_med_kmh)} km/h</td><td class="num">${f(r.dist_to_stop_m)} m</td></tr>`).join("");
+const disHead = `<thead><tr><th>Tronçon</th><th class="num">z IA</th><th class="num">z stat.</th><th class="num">Vitesse</th><th class="num">Arrêt à</th></tr></thead>`;
+S({kicker: "IA ou statistique ?", title: "Là où les deux méthodes divergent : près des arrêts, l'IA tient compte du freinage.",
+  body: `<div class="row c2"><div class="card"><h3>L'IA trouve plus anormal que la statistique</h3><table class="dense">${disHead}<tbody>${disRows(dis.twin_higher)}</tbody></table></div>
+   <div class="card"><h3>La statistique trouve plus anormal que l'IA</h3><table class="dense">${disHead}<tbody>${disRows(dis.stat_higher)}</tbody></table></div></div>
+   <div class="row c2"><div class="sowhat"><b>Lecture</b>Près des arrêts, à basse vitesse, l'IA attend plus de vibration car le train freine : elle « excuse » une partie de l'excès. À vitesse de croisière loin des arrêts, elle est un peu plus sévère, sans qu'aucun de ces tronçons ne soit signalé (mêmes ${CMP.flagged_both.length} tronçons signalés) : cause non établie. À ${z1.z.name}, l'excès passe de ×${f(z1.z.peak.excess_med, 2)} (A) à ×${f(z1.t.excess_med, 2)} (B), mais la zone reste signalée.<span class="hyp">interprétation</span></div>
+   <div class="sowhat"><b>L'IA peut-elle remplacer l'étude statistique ?</b>Pour détecter, oui sur ce jeu : mêmes tronçons, rangs corrélés à ${f(CMP.spearman_z, 2)}. Pour conclure, non : une alerte se confirme par la répétition sur plusieurs passages, et les chocs (facteur de crête) restent du ressort de la statistique.</div></div>`});
+
+// 11 ─ cost, environment, limits
+S({kicker: "Sobriété et limites", title: "Un modèle de quelques centaines de Ko, embarquable, et des limites connues.",
+  body: `<div class="row c4">${tile(f(COST.model_bytes / 1000) + " Ko", `modèle sauvegardé, ${f(COST.n_trees)} arbres`)}${tile(f(COST.fit_s[SELK], 1) + " s", "entraînement du modèle retenu")}${tile(f(COST.predict_us_per_cell, 1) + " µs", "par prédiction, sur un portable")}${tile(twinWh == null ? "–" : f(twinWh, 2) + " Wh", "toute l'étude IA (estimation)")}</div>
+   <div class="row c2"><div class="card"><h3>Coût comparé</h3><table class="dense"><thead><tr><th></th><th class="num">Durée</th><th class="num">Mémoire max</th><th class="num">Énergie estimée</th></tr></thead><tbody>
+   <tr><td>Étude statistique (A)</td><td class="num">${f(RUN.wall_s, 0)} s</td><td class="num">${f(RUN.peak_rss_mb)} Mo</td><td class="num">${statWh == null ? "–" : f(statWh, 2) + " Wh"}</td></tr>
+   <tr><td>Étude IA (B), 4 candidats et validation</td><td class="num">${f(TRUN.wall_s, 0)} s</td><td class="num">${f(TRUN.peak_rss_mb)} Mo</td><td class="num">${twinWh == null ? "–" : f(twinWh, 2) + " Wh"}</td></tr></tbody></table>
+   <p class="small" style="margin-top:6px">Énergie : estimation logicielle CodeCarbon selon la charge processeur et une puissance générique, pas une mesure. À remplacer par l'outil de mesure des organisateurs.</p></div>
+   <div class="card"><h3>Limites</h3><ol class="rec">
+   <li>Test final sur ${f(SP.test_blocks.length)} km seulement, choisis sans zone signalée par la méthode A.</li>
+   <li>Le train 1 ne couvre que la moitié est : à l'ouest, l'IA n'a appris que le train 2.</li>
+   <li>L'IA prédit le Vrms, pas les chocs : le facteur de crête reste analysé par la statistique.</li>
+   <li>Position GPS à ±12 m : on raisonne en zones, pas en tronçons isolés.</li></ol></div></div>
+   <div class="sowhat"><b>Suite</b>Embarquer le modèle (${f(COST.model_bytes / 1000)} Ko) pour un score par passage en temps réel ; réentraîner quand un moteur est changé ; mesurer l'énergie avec l'outil des organisateurs.</div>`});
+
+// ---------------------------------------------------------------- render
+document.getElementById("deck").innerHTML = slides.map((s, i) => `<section class="slide" id="s${i + 1}"><div class="kicker">${s.kicker}</div>${i ? `<h2>${s.title}</h2>` : `<h1>${s.title}</h1>`}${s.lead ? `<p class="lead">${s.lead}</p>` : ""}<div class="body">${s.body}</div><div class="foot"><span>Équipe Probably Wrong · confidentiel équipe · runs ${esc(TRUN.run_id)} et ${esc(RUN.run_id)}</span><span>${i + 1} / ${slides.length}</span></div></section>`).join("");
+slides.forEach(s => s.after && s.after());
+const secs = [...document.querySelectorAll(".slide")];
+const current = () => secs.reduce((b, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(secs[b].getBoundingClientRect().top) ? i : b, 0);
+addEventListener("keydown", e => { if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); secs[Math.min(secs.length - 1, current() + 1)].scrollIntoView(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); secs[Math.max(0, current() - 1)].scrollIntoView(); }
+  if (e.key === "p" || e.key === "P") print(); });
+</script>
+</body>
+</html>

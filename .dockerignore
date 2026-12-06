@@ -1,0 +1,9 @@
+# Keep confidential data and local state out of the build context.
+data/
+experiments/
+.git/
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

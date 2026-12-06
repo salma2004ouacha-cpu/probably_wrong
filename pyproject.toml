@@ -1,0 +1,45 @@
+[project]
+name = "probably-wrong"
+version = "0.1.0"
+description = "Team Probably Wrong - IA Pau Data Challenge 2026 solution and research harness"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+# Core stack shared by all three candidate subjects. Every dependency must be
+# OSI-licensed (rule R7): run `make licenses` after any change.
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+]
+
+[project.optional-dependencies]
+# Energy estimation backend. The organizers will provide their own tools for
+# criterion 9; this is the fallback until we know what they are.
+energy = ["codecarbon>=3.0"]
+
+[project.scripts]
+pw = "pw.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pw"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

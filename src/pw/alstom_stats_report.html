@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zones critiques — étude statistique</title>
+<style>
+/*__STYLE_BEGIN__*/
+:root{
+  --plane:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --blue:#257de0; --blue-dark:#0f4a96; --blue-soft:#cce3fd; --crit:#dc3c3d; --warn:#fbb315; --good:#0aac23;
+  --good-ink:#006c10; --accent-bg:#eef5fe; --crit-bg:#fdeeee;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --blue:#338ced; --blue-dark:#84b9f3; --blue-soft:#0e3d7e; --crit:#eb6263; --good-ink:#53c556;
+    --accent-bg:#10233b; --crit-bg:#3a1819;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity; scroll-behavior:smooth}
+body{margin:0; background:var(--plane); color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.slide{min-height:100vh; scroll-snap-align:start; display:flex; flex-direction:column;
+  max-width:1280px; margin:0 auto; padding:40px 48px 28px}
+.kicker{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); font-weight:700}
+h1{font-size:44px; line-height:1.1; margin:10px 0 14px; letter-spacing:-.02em; text-wrap:balance}
+h2{font-size:30px; line-height:1.15; margin:8px 0 6px; letter-spacing:-.015em; text-wrap:balance}
+.lead{font-size:18px; color:var(--ink2); max-width:980px; margin:0 0 16px}
+.body{flex:1; display:flex; flex-direction:column; gap:16px; min-height:0}
+.row{display:grid; gap:16px}
+.c2{grid-template-columns:1fr 1fr} .c3{grid-template-columns:repeat(3,1fr)} .c4{grid-template-columns:repeat(4,1fr)}
+.c21{grid-template-columns:2fr 1fr} .c12{grid-template-columns:1fr 2fr}
+.card{background:var(--surface); border:1px solid var(--grid); border-radius:10px; padding:16px 18px}
+.card h3{margin:0 0 6px; font-size:15px}
+.card p{margin:4px 0; font-size:14px; color:var(--ink2)}
+.tile .n{font-size:40px; font-weight:700; letter-spacing:-.02em; line-height:1}
+.tile .l{font-size:13px; color:var(--ink2); margin-top:6px}
+.sowhat{background:var(--accent-bg); border-left:4px solid var(--blue); border-radius:6px; padding:12px 16px; font-size:15px}
+.sowhat b:first-child{color:var(--blue); text-transform:uppercase; font-size:12px; letter-spacing:.08em; display:block; margin-bottom:2px}
+.sowhat.crit{background:var(--crit-bg); border-left-color:var(--crit)} .sowhat.crit b:first-child{color:var(--crit)}
+.foot{display:flex; justify-content:space-between; font-size:11px; color:var(--ink2); margin-top:14px; border-top:1px solid var(--grid); padding-top:8px}
+table{border-collapse:collapse; width:100%; font-size:13.5px}
+th{font-weight:600; text-align:left; color:var(--ink2); font-size:12px; border-bottom:1px solid var(--axis); padding:6px 8px; vertical-align:bottom}
+td{padding:7px 8px; border-bottom:1px solid var(--grid); vertical-align:top}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums}
+.tag{display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:2px 9px; border:1px solid var(--axis); white-space:nowrap}
+.tag.crit{border-color:var(--crit); color:var(--crit)} .tag.ok{border-color:var(--good-ink); color:var(--good-ink)}
+.tag.todo{border-style:dashed; color:var(--ink2)}
+.hyp{font-size:11px; font-weight:700; color:var(--ink2); border:1px dashed var(--axis); border-radius:4px; padding:0 5px; margin-left:4px; white-space:nowrap}
+.btns{display:flex; gap:6px; flex-wrap:wrap}
+.btns button{font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--axis); background:var(--surface); color:var(--ink); cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--blue); border-color:var(--blue); color:#fff}
+svg{display:block; width:100%; height:auto; overflow:visible}
+svg text{font-family:inherit; fill:var(--ink2); font-size:11px}
+svg .lbl{fill:var(--ink); font-size:12px; font-weight:600}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--ink2); align-items:center}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px}
+.legend .ln{width:18px; height:0; border-top:2px solid var(--blue); border-radius:0; vertical-align:3px}
+#tip{position:fixed; pointer-events:none; background:var(--ink); color:var(--surface); font-size:12px; line-height:1.4;
+  padding:8px 10px; border-radius:6px; max-width:280px; opacity:0; transition:opacity .08s; z-index:10}
+#tip b{font-size:13px}
+.zone{border-left:4px solid var(--crit)}
+.zone .big{font-size:28px; font-weight:700; letter-spacing:-.02em}
+.small{font-size:12px; color:var(--ink2)}
+ol.rec{margin:0; padding-left:22px} ol.rec li{margin:0 0 10px; font-size:15px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; background:var(--accent-bg); color:var(--ink); border-radius:6px; padding:7px 10px; margin:6px 0}
+.metric .v{font-size:34px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-top:6px}
+.metric .kicker{font-size:11px}
+.nav{position:fixed; right:14px; bottom:12px; font-size:11px; color:var(--ink2); background:var(--surface); border:1px solid var(--grid); border-radius:999px; padding:3px 10px}
+@media (max-width:900px){ .slide{padding:24px 16px} h1{font-size:32px} h2{font-size:24px} .c2,.c3,.c4,.c21,.c12{grid-template-columns:1fr} }
+@media print{ html{scroll-snap-type:none} .slide{min-height:auto; page-break-after:always; padding:24px} .nav,.btns{display:none} body{background:#fff} }
+/*__STYLE_END__*/
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<div id="tip" role="status"></div>
+<div class="nav">← → pour naviguer · P pour imprimer</div>
+<script>
+const D = /*__DATA__*/null;
+const R = D.report, RUN = D.run, P = R.profile, CFG = R.config;
+//__SHARED_BEGIN__
+// ---------------------------------------------------------------- helpers
+const f = (x, d = 0) => x == null || Number.isNaN(x) ? "–" : Number(x).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pk = m => "PK " + f(m / 1000, 2);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const RAMP = ["#dce7f3", "#b4cbe6", "#8aaed8", "#5f8fc7", "#3a72b3", "#1f5fa8", "#123a6b"];
+function ramp(t) {
+  t = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t)), u = t - i;
+  const a = RAMP[i].match(/\w\w/g).map(h => parseInt(h, 16)), b = RAMP[i + 1].match(/\w\w/g).map(h => parseInt(h, 16));
+  return "rgb(" + a.map((v, k) => Math.round(v + (b[k] - v) * u)).join(",") + ")";
+}
+const TYPE = {recurrent_shock: "Choc récurrent", sustained_vibration: "Vibration soutenue", isolated_shock: "Choc isolé", normal: "Normal", not_ranked: "Trop peu de passages"};
+const REG = {traction: "Traction (accélère)", cruise: "Croisière", braking: "Freinage"};
+const CLU = {ordinary: "Fonctionnement courant", strong_vibration: "Fortes vibrations", usual_shocks: "Chocs habituels", rare: "Comportements rares"};
+const unitName = u => { const [d, ...s] = u.split("-"); return (d === "D1" ? "Partie 1 · train 2 · M1 · " : "Partie 2 · train 1 · DM2 · ") + s.join("-"); };
+const unitShort = u => { const [d, ...s] = u.split("-"); return (d === "D1" ? "P1 " : "P2 ") + s.join("-"); };
+const tip = document.getElementById("tip");
+function showTip(ev, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, ev.clientX + 14) + "px";
+  tip.style.top = Math.max(8, ev.clientY - h - 12) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+// ------------------------------------------------------------------- data
+const SEG = P.segment_id.map((id, i) => {
+  const o = {id, flagged: P.flagged[i], line: P.line_id[i], type: P.type[i]};
+  for (const k of Object.keys(P)) if (Array.isArray(P[k]) && !(k in o) && k !== "segment_id" && k !== "line_id") o[k] = P[k][i];
+  o.level_x = o.level_med == null ? null : Math.exp(o.level_med);
+  return o;
+}).filter(s => s.line === "L1").sort((a, b) => a.pk_m - b.pk_m);
+const RANKED = SEG.filter(s => s.z != null && s.n_obs >= CFG.n_min);
+const FLAG = R.ranking.flagged;
+const xr = r => f(Math.exp(r), 1);
+// what each direction of travel sees on one segment, with the number of measurements behind it
+const dirNote = p => {
+  const e = p.n_obs_east || 0, w = p.n_obs_west || 0;
+  if (p.r_med_east == null && p.r_med_west == null) return "";
+  if (Math.min(e, w) < 3) return ` Mesuré presque uniquement vers ${w > e ? "l'ouest" : "l'est"} (${f(Math.min(e, w))} mesures dans l'autre sens).`;
+  const both = `×${xr(p.r_med_west)} vers l'ouest (${f(w)} mesures), ×${xr(p.r_med_east)} vers l'est (${f(e)} mesures)`;
+  const oneSided = Math.min(e, w) >= CFG.n_min && Math.abs(p.r_med_east - p.r_med_west) >= Math.log(2);
+  return oneSided ? ` <b>Un seul sens touché</b> : ${both}.` : ` Par sens : ${both}.`;
+};
+const bothTrains = p => p.z_d1 > CFG.z_star && p.z_d2 > CFG.z_star;
+const ZONES = R.zones.filter(z => z.n_flagged > 0).sort((a, b) => b.z_max - a.z_max)
+  .map((z, i) => ({...z, name: "Z" + (i + 1), peak: FLAG.find(s => s.segment_id === z.peak_segment_id)}));
+const zoneOf = id => ZONES.find(z => z.peak_segment_id === id);
+const STOPS = (R.stops_pk_m || []).filter(s => s >= SEG[0].pk_m - 30 && s <= SEG[SEG.length - 1].pk_m + 50);
+const lineKm = (SEG[SEG.length - 1].pk_m + 20 - SEG[0].pk_m) / 1000;
+const worst = ZONES[0] ? ZONES[0].peak : null;
+const maxStop = Math.ceil(Math.max(...ZONES.map(z => z.peak.dist_to_stop_m)) / 50) * 50;
+const MQ = R.model_quality, units = Object.keys(MQ);
+const rng = k => { const v = units.map(u => MQ[u][k]); return [Math.min(...v), Math.max(...v)]; };
+const N = R.normality, TH = R.thresholds, RB = R.robustness, PT = R.parts || {};
+const zs = TH.z_star.find(r => r.value === CFG.z_star) || {};
+const nbMove = Math.max(...[[TH.z_star, CFG.z_star], [TH.m_star, CFG.m_star], [TH.tau, 2], [TH.n_min, CFG.n_min]].flatMap(([rows, b]) => { const i = rows.findIndex(r => r.value === b);
+  return [rows[i - 1], rows[i + 1]].filter(Boolean).map(r => Math.abs(r.n_flagged - rows[i].n_flagged)); }));
+const bump = units.map(u => ({u, ...R.speed_profile[u]})).filter(b => b.bump_ratio != null).sort((a, b) => b.bump_ratio - a.bump_ratio)[0];
+const sig = k => N["speed_class." + k + ".sigma_r"];
+const bounds = [0, ...CFG.speed_classes, "inf"], clsKeys = bounds.slice(0, -1).map((b, i) => b + "-" + bounds[i + 1]);
+const shockMin = f(Math.min(...ZONES.map(z => z.peak.R_shock)) * 100), shockMax = f(Math.max(...ZONES.map(z => z.peak.R_shock)) * 100);
+const energyWh = RUN.energy_kwh == null ? null : RUN.energy_kwh * 1000;
+
+// ----------------------------------------------------------------- charts
+function axisX(x, y, x0, x1) {
+  let s = "";
+  const step = (x1 - x0) > 6000 ? 1000 : 500;
+  for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step)
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="${y}" y2="${y + 4}" stroke="${css("--axis")}"/><text x="${x(v)}" y="${y + 16}" text-anchor="middle">${f(v / 1000, step < 1000 ? 1 : 0)}</text>`;
+  return s;
+}
+// Profile of one quantity along the line: one series, one axis, crosshair + tooltip.
+function profile(el, key, o = {}) {
+  const W = 1180, H = o.h || 300, m = {l: 54, r: 16, t: 18, b: 44};
+  const data = SEG.filter(s => s[key] != null && (o.all || s.n_obs >= CFG.n_min));
+  const x0 = SEG[0].pk_m, x1 = SEG[SEG.length - 1].pk_m + 20;
+  const vals = data.map(s => s[key]);
+  let y0 = o.y0 != null ? o.y0 : Math.min(...vals), y1 = o.y1 != null ? o.y1 : Math.max(...vals);
+  const ticks = o.ticks || 4;
+  if (o.y1 == null) { const raw = (y1 - y0) / ticks, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw);
+    y0 = Math.floor(y0 / step) * step; y1 = y0 + step * ticks; }
+  const x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || key)} le long de la ligne">`;
+  for (let i = 0; i <= ticks; i++) { const v = y0 + (y1 - y0) * i / ticks;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${f(v, o.d == null ? 1 : o.d)}</text>`; }
+  for (const st of STOPS) s += `<line x1="${x(st)}" x2="${x(st)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--axis")}" stroke-dasharray="2 4"/><path d="M${x(st) - 4} ${H - m.b + 26}h8l-4 -7z" fill="${css("--ink2")}"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>` + axisX(x, H - m.b, x0, x1);
+  s += `<text x="${W - m.r}" y="${H - 4}" text-anchor="end">position sur la ligne (PK, km) · ▲ arrêt</text><text x="${m.l}" y="11">${esc(o.label || key)}</text>`;
+  if (o.ref != null) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="${css("--ink2")}" stroke-dasharray="6 4"/><text x="${(m.l + W - m.r) / 2}" y="${y(o.ref) + 14}" text-anchor="middle">${esc(o.refLabel || "")}</text>`;
+  let d = ""; let prev = null;
+  for (const p of data) { d += (prev != null && p.pk_m - prev <= 40 ? "L" : "M") + x(p.pk_m + 10).toFixed(1) + " " + y(p[key]).toFixed(1); prev = p.pk_m; }
+  s += `<path d="${d}" fill="none" stroke="${css("--blue")}" stroke-width="2" stroke-linejoin="round"/>`;
+  for (const p of data.filter(p => p[o.flagKey || "flagged"])) { const z = zoneOf(p.id);
+    s += `<circle cx="${x(p.pk_m + 10)}" cy="${y(p[key])}" r="6" fill="${css("--crit")}" stroke="${css("--surface")}" stroke-width="2"/>`;
+    if (z) s += `<text class="lbl" x="${x(p.pk_m + 10)}" y="${Math.max(12, y(p[key]) - 11)}" text-anchor="middle">${z.name}</text>`; }
+  s += `<line id="ch" y1="${m.t}" y2="${H - m.b}" stroke="${css("--ink2")}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), ch = svg.querySelector("#ch");
+  svg.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, v = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+    let best = data[0]; for (const p of data) if (Math.abs(p.pk_m + 10 - v) < Math.abs(best.pk_m + 10 - v)) best = p;
+    ch.setAttribute("x1", x(best.pk_m + 10)); ch.setAttribute("x2", x(best.pk_m + 10)); ch.setAttribute("visibility", "visible");
+    showTip(ev, segTip(best));
+  });
+  svg.addEventListener("mouseleave", () => { ch.setAttribute("visibility", "hidden"); hideTip(); });
+}
+function segTip(p) {
+  return `<b>${pk(p.pk_m)} → ${f((p.pk_m + 20) / 1000, 2)}</b>${p.flagged ? " · signalé" : ""}<br>` +
+    `Excès : ×${f(p.excess_med, 2)} du niveau attendu à cette vitesse<br>Score z : ${f(p.z, 1)} [${f(p.z_lo, 1)} ; ${f(p.z_hi, 1)}]<br>` +
+    `Vrms médian : ${f(p.vrms_med_g, 3)} g · ${f(p.speed_med_kmh, 0)} km/h<br>${f(p.n_obs, 0)} observations · ${TYPE[p.type] || p.type}<br>Arrêt le plus proche : ${f(p.dist_to_stop_m, 0)} m`;
+}
+const med = v => { const s = [...v].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const nice = raw => { const mag = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw); };
+// How the expected level is read: one motor's usual curve (learnt without the judged km) and the
+// passes of the worst segment for that motor, each with its measured and its expected level.
+function expChart(el, u, name) {
+  const q = EX.units[u], W = 760, H = 380, m = {l: 54, r: 18, t: 18, b: 42}, x0 = 20, x1 = 90;
+  const top = Math.max(...q.curve.vrms_g, ...q.vrms_g) * 1.08, st = nice(top / 4), y1 = Math.ceil(top / st) * st;
+  const x = v => m.l + (Math.max(x0, Math.min(x1, v)) - x0) / (x1 - x0) * (W - m.l - m.r), y = v => H - m.b - v / y1 * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe habituelle du moteur et passages sur ${esc(name)}">`;
+  for (let v = 0; v <= y1 + 1e-9; v += st) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${f(v, st < .1 ? 2 : 1)}</text>`;
+  for (let v = x0; v <= x1; v += 10) s += `<text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/><text x="${W - m.r}" y="${H - 4}" text-anchor="end">vitesse du train (km/h)</text><text x="${m.l}" y="11">Vrms (g)</text>`;
+  const cx = q.curve.speed_kmh, cy = q.curve.vrms_g;
+  const pts = [[x0, cy[0]], ...cx.map((v, k) => [v, cy[k]]), [x1, cy[cy.length - 1]]];
+  s += `<path d="${pts.map(([v, w], k) => (k ? "L" : "M") + x(v).toFixed(1) + " " + y(w).toFixed(1)).join("")}" fill="none" stroke="${css("--blue")}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<text class="lbl" x="${x(x0) + 6}" y="${y(cy[0]) + 18}" style="fill:${css("--blue-dark")}">courbe habituelle du moteur</text>`;
+  q.speed_kmh.forEach((v, i) => { s += `<line x1="${x(v)}" x2="${x(v)}" y1="${y(q.y_hat_g[i])}" y2="${y(q.vrms_g[i])}" stroke="${css("--crit")}" stroke-dasharray="3 3"/>`; });
+  q.speed_kmh.forEach((v, i) => { s += `<circle cx="${x(v)}" cy="${y(q.y_hat_g[i])}" r="3.5" fill="${css("--blue")}" stroke="${css("--surface")}" stroke-width="1"/>`; });
+  q.speed_kmh.forEach((v, i) => { s += `<circle class="pt" data-i="${i}" cx="${x(v)}" cy="${y(q.vrms_g[i])}" r="6" fill="${css("--crit")}" stroke="${css("--surface")}" stroke-width="2"/>`; });
+  const hx = Math.max(...q.speed_kmh), hy = Math.max(...q.vrms_g);
+  s += `<text class="lbl" x="${x(hx) + 12}" y="${y(hy) + 4}">${esc(name)} : un point par passage</text>`;
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { c.addEventListener("mousemove", ev => { const i = +c.dataset.i;
+    showTip(ev, `<b>${esc(name)} · ${esc(unitShort(u))}</b><br>${f(q.speed_kmh[i])} km/h<br>Mesuré : ${f(q.vrms_g[i], 3)} g<br>Attendu à cette vitesse : ${f(q.y_hat_g[i], 3)} g<br>Excès : ×${f(q.vrms_g[i] / q.y_hat_g[i], 1)}`); });
+    c.addEventListener("mouseleave", hideTip); });
+}
+function scatter(el) {
+  const W = 560, H = 360, m = {l: 50, r: 16, t: 14, b: 42};
+  const x = v => m.l + v * (W - m.l - m.r), y = v => H - m.b - v * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répétition des chocs et des excès par tronçon">`;
+  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${f(v * 100)} %</text><text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${f(v * 100)} %</text>`;
+  s += `<line x1="${x(CFG.shock_recurrent)}" x2="${x(CFG.shock_recurrent)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--ink2")}" stroke-dasharray="6 4"/><text x="${x(CFG.shock_recurrent) + 5}" y="${y(.9)}">choc récurrent ≥ ${f(CFG.shock_recurrent * 100)} % des passages</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(CFG.r_sustained)}" y2="${y(CFG.r_sustained)}" stroke="${css("--ink2")}" stroke-dasharray="6 4"/>`;
+  s += `<text x="${W - m.r}" y="${H - 6}" text-anchor="end">part des passages avec un choc</text><text x="${m.l}" y="${m.t - 3}">part des mesures au-delà de ×${f(CFG.lam)} le niveau attendu</text>`;
+  const pts = RANKED.filter(p => p.R != null && p.R_shock != null);
+  for (const p of pts.filter(p => !p.flagged)) s += `<circle class="pt" data-id="${p.id}" cx="${x(p.R_shock)}" cy="${y(p.R)}" r="4" fill="${css("--blue-soft")}" stroke="${css("--blue")}" stroke-width="1"/>`;
+  for (const p of pts.filter(p => p.flagged)) { const z = zoneOf(p.id);
+    s += `<circle class="pt" data-id="${p.id}" cx="${x(p.R_shock)}" cy="${y(p.R)}" r="6" fill="${css("--crit")}" stroke="${css("--surface")}" stroke-width="2"/><text class="lbl" x="${x(p.R_shock) - 10}" y="${y(p.R) + 4}" text-anchor="end">${z ? z.name : ""}</text>`; }
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { c.addEventListener("mousemove", ev => showTip(ev, segTip(SEG.find(p => p.id === +c.dataset.id)))); c.addEventListener("mouseleave", hideTip); });
+}
+// Small bar chart: segments flagged for each value of one threshold; the retained value is darker.
+function bars(el, rows, base, label, fmt) {
+  const W = 280, H = 170, m = {l: 8, r: 8, t: 24, b: 34}, n = rows.length, bw = Math.min(26, (W - m.l - m.r) / n - 6);
+  const ymax = Math.max(1, ...rows.map(r => r.n_flagged));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><text class="lbl" x="${m.l}" y="12">${esc(label)}</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>`;
+  rows.forEach((r, i) => { const cx = m.l + (i + .5) * (W - m.l - m.r) / n, h = r.n_flagged / ymax * (H - m.t - m.b - 14), on = r.value === base;
+    s += `<path class="pt" data-i="${i}" d="M${cx - bw / 2} ${H - m.b}v${-Math.max(h - 4, 0)}q0 -4 4 -4h${bw - 8}q4 0 4 4v${Math.max(h - 4, 0)}z" fill="${on ? css("--blue-dark") : css("--blue")}" ${h < 1 ? 'opacity="0"' : ""}/>`;
+    s += `<text x="${cx}" y="${H - m.b - h - 5}" text-anchor="middle" ${on ? 'class="lbl"' : ""}>${r.n_flagged}</text><text x="${cx}" y="${H - m.b + 14}" text-anchor="middle" ${on ? 'class="lbl"' : ""}>${fmt(r.value)}</text>`;
+    if (on) s += `<text x="${cx}" y="${H - m.b + 28}" text-anchor="middle">retenu</text>`; });
+  el.innerHTML = s + "</svg>";
+}
+function hbars(el, rows) {
+  const W = 620, rh = 34, m = {l: 300, r: 60, t: 6}, H = m.t + rows.length * rh + 6, x = v => m.l + v / 10 * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tronçons du top 10 conservés">`;
+  s += `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - 6}" stroke="${css("--axis")}"/>`;
+  rows.forEach((r, i) => { const yy = m.t + i * rh + 6, w = x(r.v) - m.l;
+    s += `<text x="${m.l - 10}" y="${yy + 15}" text-anchor="end" style="fill:${css("--ink")};font-size:12.5px">${esc(r.label)}</text>`;
+    s += `<path d="M${m.l} ${yy}h${Math.max(w - 4, 0)}q4 0 4 4v12q0 4 -4 4h${-Math.max(w - 4, 0)}z" fill="${css("--blue")}"/><text class="lbl" x="${x(r.v) + 8}" y="${yy + 15}">${r.v}/10</text>`; });
+  el.innerHTML = s + "</svg>";
+}
+function heat(el, hz) {
+  if (!hz) { el.innerHTML = ""; return; }
+  const cw = 46, rh = 12, m = {l: 62, t: 30, r: 8, b: 6}, W = m.l + hz.segment_id.length * cw + m.r, H = m.t + hz.pass_key.length * rh + m.b;
+  const t = v => Math.log(Math.max(.5, Math.min(6, v)) / .5) / Math.log(12);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Excès passage par passage autour de la zone">`;
+  hz.pk_m.forEach((p, j) => { s += `<text x="${m.l + (j + .5) * cw}" y="${m.t - 8}" text-anchor="middle">${f(p / 1000, 2)}</text>`; });
+  hz.pass_key.forEach((p, i) => { const part = Math.floor(p / 1000), n = p % 1000;
+    s += `<text x="${m.l - 6}" y="${m.t + i * rh + 10}" text-anchor="end" style="font-size:9.5px">P${part}·${n} ${hz.direction[i] > 0 ? "→" : "←"}</text>`;
+    hz.excess[i].forEach((v, j) => { if (v == null) return;
+      s += `<rect class="pt" data-i="${i}" data-j="${j}" x="${m.l + j * cw + 1}" y="${m.t + i * rh + 1}" width="${cw - 2}" height="${rh - 2}" rx="2" fill="${ramp(t(v))}"/>`; }); });
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll(".pt").forEach(c => { c.addEventListener("mousemove", ev => { const i = +c.dataset.i, j = +c.dataset.j, p = hz.pass_key[i];
+    showTip(ev, `<b>${pk(hz.pk_m[j])}</b> · partie ${Math.floor(p / 1000)}, passage ${p % 1000} ${hz.direction[i] > 0 ? "vers l'est" : "vers l'ouest"}<br>Excès médian des moteurs : ×${f(hz.excess[i][j], 2)}`); });
+    c.addEventListener("mouseleave", hideTip); });
+}
+
+//__SHARED_END__
+// ----------------------------------------------------------------- slides
+const slides = [];
+const S = (kicker, title, lead, body, after) => slides.push({kicker, title, lead, body, after});
+const tile = (n, l) => `<div class="card tile"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+const span = z => `${pk(z.pk_from_m)} → ${f(z.pk_to_m / 1000, 2)}`;
+const zoneCard = z => `<div class="card zone"><div class="small"><b>${z.name}</b> · ${span(z)}</div>
+  <div class="big">×${f(z.peak.excess_med, 1)}</div><div class="small">le niveau habituel à cette vitesse (IC 95 % ×${f(z.peak.excess_lo, 1)}–${f(z.peak.excess_hi, 1)})</div>
+  <p>Choc dans <b>${f(z.peak.R_shock * 100)} %</b> des passages · ${f(z.peak.A)}/${f(z.peak.n_units)} moteurs</p><p class="small">${f(z.peak.speed_med_kmh)} km/h · arrêt à ${f(z.peak.dist_to_stop_m)} m</p></div>`;
+const rvc = R.ranking.raw_vs_corrected, dv = R.ranking.divergent;
+const EX = R.expected_example || {units: {}};
+const exName = (zoneOf(EX.segment_id) || {}).name || pk(EX.pk_m);
+const exUnits = Object.keys(EX.units).sort((a, b) => EX.units[b].vrms_g.length - EX.units[a].vrms_g.length);
+const rawTop10 = ZONES.filter(z => z.peak.rank_raw <= 10).length;
+const zoneM = ZONES.reduce((a, z) => a + z.pk_to_m - z.pk_from_m, 0);
+
+// 1 ─ the answer
+S("Data Challenge IA Pau 2026 · Alstom · Méthode statistique",
+  `${ZONES.length} zones de voie où le moteur de traction encaisse des chocs répétés`,
+  `Ligne complète (${f(lineKm, 1)} km) découpée en tronçons de 20 m · ${R.cells.n_units} moteurs sur deux trains · ${R.cells.n_passes} passages.`,
+  `<div class="row c4">${tile(f(R.ranking.n_ranked), "tronçons de 20 m classés")}${tile(ZONES.length, `zones signalées, ${f(zoneM)} m au total`)}${tile("×" + f(worst.excess_med, 1), "le niveau habituel, sur la pire zone")}${tile(f(RUN.wall_s, 0) + " s", "de calcul pour toute l'étude, sur un portable")}</div>
+   <div class="row c4">${ZONES.map(zoneCard).join("")}</div>
+   <div class="sowhat crit"><b>À retenir</b>Toutes à moins de ${maxStop} m d'un arrêt, entre ${f(Math.min(...ZONES.map(z => z.peak.speed_med_kmh)))} et ${f(Math.max(...ZONES.map(z => z.peak.speed_med_kmh)))} km/h. Le Vrms brut n'en place que ${rawTop10} dans son top 10.</div>`);
+
+// 2 ─ the brief, point by point
+const chk = [
+  ["Vérifier et combiner les données", `${f(R.cells.n_used)} mesures, ${R.cells.n_units} moteurs, ${R.cells.n_passes} passages, 2 trains sur une même ligne`, 1],
+  ["Expliquer les facteurs, capteurs comparables ?", "Facteur n°1 : la vitesse. Capteurs non comparables (jusqu'à ×2) : chaque moteur est jugé contre lui-même", 3],
+  ["Ligne en tronçons de 20 m, Vrms et apeak", `${f(R.ranking.n_ranked)} tronçons classés, corrigés de la vitesse`, 4],
+  ["Hiérarchiser les portions critiques", "3 métriques (amplitude, répétition, intensité D_rel) et une règle en 4 tests, seuils justifiés", 5],
+  ["Carte interactive : légende, unités, seuils, survol", "Profils de ligne et carte D_rel moteur × position, au survol ; carte géographique dans le prototype", 9, true],
+  ["Seuils chocs ponctuels / vibrations récurrentes", `Choc : crête au-delà du ${f(CFG.crest_q * 100)}e centile du moteur ; récurrent : ≥ ${f(CFG.shock_recurrent * 100)} % des passages`, 6],
+  ["Comparer les passages répétés", "Passage par passage sur la pire zone ; intervalles par rééchantillonnage des passages", 6],
+  ["Régimes de fonctionnement", "Traction, croisière, freinage ; courant, fortes vibrations, chocs habituels, rares", 7],
+  ["Combiner les capteurs", `Signalé seulement si ≥ ${CFG.m_star} moteurs dépassent ×${f(Math.exp(CFG.tau), 0)}`, 5],
+  ["Indice de dommage relatif Drel, recommandations", "D_rel par zone et par moteur, pour fixer les priorités (pas une durée de vie)", 9],
+  ["Comparer avec le jumeau numérique", "Fichier par tronçon prêt pour la comparaison", 10, true],
+];
+S("Ce que demande le sujet", "Chaque demande du sujet Alstom a sa réponse, et sa page.", "",
+  `<div class="card"><table><thead><tr><th>Demande du sujet</th><th>Notre réponse</th><th class="num">Page</th></tr></thead><tbody>${chk.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}${r[3] ? ` <span class="tag todo">à relier</span>` : ""}</td><td class="num">${r[2]}</td></tr>`).join("")}</tbody></table></div>`);
+
+// 3 ─ what "expected level" means
+S("La mesure : l'excès", "Excès = Vrms mesuré ÷ Vrms habituel du même moteur à la même vitesse.", "",
+  `<div class="row c21"><div class="card"><div class="btns" id="eb" style="margin-bottom:8px"></div><div id="ex"></div>
+     <div class="legend"><span><i class="ln"></i>courbe habituelle (apprise sans le kilomètre de ${exName})</span><span><i style="background:var(--crit)"></i>mesuré à ${exName}</span><span><i style="background:var(--blue)"></i>attendu à la même vitesse</span></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px"><div class="card"><ol class="rec">
+     <li><b>Courbe habituelle.</b> Pour chaque moteur : Vrms médian par tranche de vitesse, sur toute la ligne sauf le kilomètre jugé.</li>
+     <li><b>Attendu.</b> La courbe, lue à la vitesse du passage.</li>
+     <li><b>Excès.</b> Mesuré ÷ attendu. ×1 = normal, ×2 = deux fois plus fort que d'habitude.</li>
+     <li><b>Tronçon.</b> Médiane sur tous ses passages et tous ses moteurs.</li></ol></div>
+     <div class="sowhat" id="exs"></div>
+     <div class="sowhat"><b>Pourquoi une courbe par moteur</b>Deux moteurs d'une même voiture diffèrent jusqu'à ×2. Et un moteur entre en résonance vers ${f(bump.bump_speed_kmh + 1)} km/h : une loi « plus vite = plus fort » ne le suit pas.</div></div></div>`,
+  () => { const eb = document.getElementById("eb"), draw = u => { expChart(document.getElementById("ex"), u, exName);
+      const q = EX.units[u], r = q.vrms_g.map((v, i) => v / q.y_hat_g[i]);
+      document.getElementById("exs").innerHTML = `<b>Exemple · ${esc(unitShort(u))} sur ${exName}</b>${q.vrms_g.length} passages à ${f(med(q.speed_kmh))} km/h : ${f(med(q.vrms_g), 2)} g mesurés, ${f(med(q.y_hat_g), 2)} g attendus → <b>×${f(med(r), 1)}</b>.`;
+      eb.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === u)); };
+    eb.innerHTML = exUnits.map(u => `<button data-u="${u}">${esc(unitShort(u))}</button>`).join("");
+    eb.addEventListener("click", e => { if (e.target.dataset.u) draw(e.target.dataset.u); }); if (exUnits.length) draw(exUnits[0]); });
+
+// 4 ─ why correct for speed
+const medEx = med(RANKED.map(s => s.excess_med)), nEx2 = RANKED.filter(s => s.excess_med > Math.exp(CFG.tau)).length;
+S("Pourquoi corriger de la vitesse", `Sans correction, le Vrms classe les tronçons rapides : ${rvc.top10_common} seul tronçon commun entre les deux top 10.`, "",
+  `<div class="card"><div id="p1"></div><div id="p2"></div></div>
+   <div class="row c3">
+   <div class="card"><h3>① Brut : la vitesse domine</h3><p>Plus le train roule vite, plus le moteur vibre. En haut, le Vrms brut monte partout où le train est rapide : il mesure la vitesse, pas la voie.</p></div>
+   <div class="card"><h3>② On divise par l'habituel</h3><div class="formula">E = Vrms mesuré ÷ Vrms habituel</div><p>Habituel = ce que <b>ce moteur</b> mesure d'ordinaire <b>à cette vitesse</b> (page 3).</p></div>
+   <div class="card"><h3>③ Ce qui reste : la voie</h3><p>En bas, la ligne est à ×${f(medEx, 2)} en médiane. Seuls <b>${nEx2} tronçons sur ${f(RANKED.length)}</b> dépassent ×${f(Math.exp(CFG.tau), 0)} : ce sont nos zones.</p></div></div>`,
+  () => { profile(document.getElementById("p1"), "level_x", {h: 190, y0: 0, d: 1, ticks: 3, label: "Avant : Vrms brut (× la médiane du moteur)"});
+          profile(document.getElementById("p2"), "excess_med", {h: 190, y0: 0, d: 1, ticks: 3, label: "Après : excès E corrigé de la vitesse (×)", ref: 1, refLabel: "×1 = habituel"}); });
+
+// 5 ─ our metrics and the flag rule
+const DS = (R.drel_heat || {}).segments || {}, FUN = R.flag_funnel || [];
+const nZoneTop1 = ZONES.filter(z => z.peak.drel_idx > DS.p99).length;
+const mirrorMax = Math.max(...TH.z_star.map(r => r.n_mirror_flagged));
+const metric = (tag, name, formula, val, valL, seuil, why) => `<div class="card metric"><div class="kicker">${tag}</div><h3>${name}</h3><div class="formula">${formula}</div>
+  <div class="v">${val}</div><div class="small">${valL}</div><p><b>Seuil :</b> ${seuil}</p><p><b>Pourquoi :</b> ${why}</p></div>`;
+function funnel(el) {
+  const lab = {ranked: `Tronçons classés (≥ ${CFG.n_min} mesures)`, z: `① Score z > ${CFG.z_star}`, agree: `② ≥ ${CFG.m_star} moteurs à plus de ×${f(Math.exp(CFG.tau), 0)}`,
+    z_lo: `③ Encore z > ${CFG.z_star} au pire (IC 95 %)`, z_speed: `④ z > ${CFG.z_star} face aux tronçons de même vitesse`};
+  const W = 600, rh = 34, m = {l: 270, r: 50, t: 4}, H = m.t + FUN.length * rh + 18, n0 = FUN[0].n;
+  const x = v => m.l + Math.log10(1 + v) / Math.log10(1 + n0) * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tronçons restants après chaque test de la règle">`;
+  FUN.forEach((r, i) => { const yy = m.t + i * rh + 6, w = Math.max(x(r.n) - m.l, 3), last = i === FUN.length - 1;
+    s += `<text x="${m.l - 10}" y="${yy + 15}" text-anchor="end" style="fill:${css("--ink")};font-size:12.5px">${esc(lab[r.step] || r.step)}</text>`;
+    s += `<path d="M${m.l} ${yy}h${Math.max(w - 4, 0)}q4 0 4 4v12q0 4 -4 4h${-Math.max(w - 4, 0)}z" fill="${last ? css("--crit") : css("--blue")}"/><text class="lbl" x="${m.l + w + 8}" y="${yy + 15}">${f(r.n)}</text>`; });
+  s += `<text x="${W - m.r}" y="${H - 2}" text-anchor="end">longueur : échelle logarithmique</text>`;
+  el.innerHTML = s + "</svg>";
+}
+S("Nos métriques", "Trois nombres par tronçon : de combien, combien de fois, quelle dose. Les seuils sont les nôtres, chacun justifié.", "",
+  `<div class="row c3">
+   ${metric("Amplitude", "Excès E", "E = Vrms mesuré ÷ Vrms habituel", "×" + f(worst.excess_med, 1), `${ZONES[0].name} · reste de la ligne : ×${f(medEx, 2)} en médiane`,
+     `×${f(Math.exp(CFG.tau), 0)} pour un moteur`, `le double de l'habituel, net à l'œil. Seuls ${nEx2} tronçons sur ${f(RANKED.length)} dépassent ×${f(Math.exp(CFG.tau), 0)}.`)}
+   ${metric("Répétition", "R", `R = part des mesures où E > ${f(CFG.lam)}`, f(worst.R * 100) + " %", `${ZONES[0].name} · choc dans ${f(worst.R_shock * 100)} % des passages`,
+     `choc récurrent si ≥ ${f(CFG.shock_recurrent * 100)} % des passages`, "un défaut de voie revient à chaque passage, un incident isolé non (page 6).")}
+   ${metric("Intensité", "D_rel", "D_rel = R × moyenne(Vrms² × durée) ÷ dose habituelle", f(worst.drel_idx, 1), `${ZONES[0].name} · tronçon médian : ${f(DS.median, 1)}`,
+     "aucun : il ordonne les priorités", `combine amplitude, durée et répétition. ${f(DS.share_zero * 100)} % des tronçons valent 0, 99 % sont sous ${f(DS.p99, 1)} : nos zones au-dessus (${nZoneTop1}/${ZONES.length}).`)}
+   </div>
+   <div class="row c2"><div class="card"><h3>La règle : signalé seulement si les 4 tests passent</h3><div id="fun"></div></div>
+   <div class="card"><h3>Pourquoi ces seuils</h3><table><tbody>
+     <tr><td><b>① z &gt; ${CFG.z_star}</b></td><td>z = écart du tronçon au reste de la ligne, compté en « écarts habituels ». ${CFG.z_star} = la règle classique des 3 sigma. Appliquée à l'envers (tronçons trop calmes), la règle signale ${mirrorMax} tronçon.</td></tr>
+     <tr><td><b>② ${CFG.m_star} moteurs</b></td><td>Un capteur seul peut dériver. Un défaut de voie secoue tous les moteurs qui passent.</td></tr>
+     <tr><td><b>③ IC 95 %</b></td><td>On retire des passages au hasard ${f(CFG.n_boot)} fois : le tronçon doit rester au-dessus de ${CFG.z_star} dans le cas défavorable.</td></tr>
+     <tr><td><b>④ même vitesse</b></td><td>Sous ${CFG.speed_classes[0]} km/h l'excès est ${f(sig(clsKeys[0]) / sig(clsKeys[clsKeys.length - 1]), 1)} fois plus dispersé : on compare aussi aux tronçons de même vitesse.</td></tr>
+   </tbody></table></div></div>`,
+  () => funnel(document.getElementById("fun")));
+
+// 6 ─ shocks or vibration
+const crest = R.crest || [], c95 = crest.find(c => c.crest_q === .95) || {}, cq = crest.find(c => c.crest_q === CFG.crest_q) || {};
+S("Chocs ou vibration ?", `Des chocs répétés, pas une vibration diffuse : un choc dans ${shockMin} à ${shockMax} % des passages.`, "",
+  `<div class="row c3"><div class="card"><h3>Un point par tronçon</h3><div id="scat"></div><p class="small">Rouge : nos zones. À droite du pointillé vertical : chocs récurrents.</p></div>
+   <div class="card"><h3>${ZONES[0].name}, passage par passage</h3><div id="ht"></div><div class="legend"><span>une ligne = un passage · clair ×0,5 → foncé ×6 · vide = pas de mesure</span></div></div>
+   <div class="card"><h3>Où placer le seuil de choc ?</h3><div id="cqb"></div><p class="small">Tronçons classés « à chocs récurrents » selon le centile choisi pour définir un choc.</p></div></div>
+   <div class="row c2"><div class="sowhat"><b>Nos deux seuils</b>① <b>Choc</b> = une mesure dont la crête dépasse ${f(CFG.crest_q * 100)} % des mesures habituelles du même moteur (1 mesure sur 100).<br>② <b>Récurrent</b> = un choc dans au moins 1 passage sur ${f(1 / CFG.shock_recurrent)} : plus qu'un incident isolé, sans exiger un choc à chaque passage.</div>
+   <div class="sowhat"><b>Pourquoi le ${f(CFG.crest_q * 100)}e centile</b>Au 95e, ${f(c95.n_recurrent_shock)} tronçons deviendraient « récurrents » (${f(c95.n_recurrent_shock / RANKED.length * 100)} % de la ligne) : trop pour guider la maintenance. Au ${f(CFG.crest_q * 100)}e, il en reste ${f(cq.n_recurrent_shock)}, dont nos ${ZONES.length} zones.</div></div>`,
+  () => { scatter(document.getElementById("scat")); heat(document.getElementById("ht"), (R.heat || []).find(q => q.zone_id === ZONES[0].zone_id));
+          bars(document.getElementById("cqb"), crest.map(c => ({value: c.crest_q, n_flagged: c.n_recurrent_shock})), CFG.crest_q, "Tronçons à chocs récurrents", v => f(v * 100, v * 1000 % 10 ? 1 : 0) + " %"); });
+
+// 7 ─ operating regimes
+const rare = R.clusters.clusters.find(c => c.cluster === "rare") || {};
+const rg = k => R.regimes.find(r => r.regime === k) || {};
+function pairBars(el, rows) {
+  const W = 560, rh = 50, m = {l: 170, r: 56, t: 4}, H = m.t + rows.length * rh, top = Math.ceil(Math.max(...rows.flatMap(r => [r.a, r.b])) * 10) / 10;
+  const x = v => m.l + v / top * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Part de chaque groupe sur toute la ligne et dans les zones signalées">`;
+  rows.forEach((r, i) => { const yy = m.t + i * rh + 4;
+    s += `<text x="${m.l - 10}" y="${yy + 14}" text-anchor="end" style="fill:${css("--ink")};font-size:12.5px;font-weight:600">${esc(r.label)}</text><text x="${m.l - 10}" y="${yy + 30}" text-anchor="end">${esc(r.sub)}</text>`;
+    [[r.a, "--blue", 0], [r.b, "--crit", 20]].forEach(([v, c, dy]) => { const w = Math.max(x(v) - m.l, 2);
+      s += `<path d="M${m.l} ${yy + dy}h${Math.max(w - 3, 0)}q3 0 3 3v10q0 3 -3 3h${-Math.max(w - 3, 0)}z" fill="${css(c)}"/><text x="${m.l + w + 6}" y="${yy + dy + 12}" style="fill:${css("--ink")}">${f(v * 100, v < .1 ? 1 : 0)} %</text>`; }); });
+  el.innerHTML = s + "</svg>";
+}
+S("Régimes de fonctionnement", `Un choc est ${f(rg("braking").shock_rate / rg("cruise").shock_rate)} fois plus fréquent au freinage qu'en croisière, et un comportement rare signe les zones critiques.`, "",
+  `<div class="row c2"><div class="card"><h3>① Selon ce que fait le train</h3><table><thead><tr><th>Régime</th><th class="num">Part des mesures</th><th class="num">Vitesse</th><th class="num">Mesures avec choc</th></tr></thead><tbody>${R.regimes.map(r => `<tr><td><b>${REG[r.regime]}</b></td><td class="num">${f(r.share * 100)} %</td><td class="num">${f(r.speed_med_kmh)} km/h</td><td class="num">${f(r.shock_rate * 100, 1)} %</td></tr>`).join("")}</tbody></table>
+     <p class="small">Accélère au-delà de +${f(CFG.accel_thr, 2)} m/s², freine en deçà de −${f(CFG.accel_thr, 2)} m/s², croisière entre les deux.</p>
+     <h3 style="margin-top:14px">② Comment les groupes sont faits</h3><ol class="rec" style="font-size:14px">
+       <li>Pour chaque mesure, trois traits comparés à l'habitude du moteur : niveau, crête, impulsivité (kurtosis).</li>
+       <li>Un algorithme (mélange gaussien) range les mesures en ${R.clusters.k} groupes qui se ressemblent, <b>sans connaître la vitesse, l'excès ni nos zones</b>.</li>
+       <li>On nomme chaque groupe par son profil, puis on regarde où il tombe.</li></ol></div>
+   <div class="card"><h3>Où tombent les ${R.clusters.k} groupes</h3><div id="clu"></div><div class="legend"><span><i style="background:var(--blue)"></i>part sur toute la ligne</span><span><i style="background:var(--crit)"></i>part dans nos zones signalées</span></div></div></div>
+   <div class="sowhat"><b>Lecture</b>« Comportements rares » (crête ×${f(rare.crest_x, 1)} l'habitude, ${f(rare.speed_med_kmh)} km/h) : ${f(rare.share * 100, 1)} % des mesures de la ligne, mais <b>${f(rare.share_in_flagged_segments * 100)} %</b> de celles de nos zones, ${f(rare.share_in_flagged_segments / rare.share)} fois plus. Une méthode qui ignore notre règle retrouve les mêmes endroits.</div>`,
+  () => pairBars(document.getElementById("clu"), [...R.clusters.clusters].sort((a, b) => b.share_in_flagged_segments - a.share_in_flagged_segments)
+    .map(c => ({label: CLU[c.cluster], sub: `niveau ×${f(c.level_x, 1)} · crête ×${f(c.crest_x, 1)} · ${f(c.speed_med_kmh)} km/h`, a: c.share, b: c.share_in_flagged_segments}))));
+
+// 8 ─ can we trust it
+const d12 = PT.d1_vs_d2 || {}, sm = RB.summary;
+S("Fiabilité", `On change un réglage à la fois et on recompte : la liste bouge d'au plus ${nbMove} tronçon.`,
+  "Chaque graphique : un seuil varie, la hauteur = nombre de tronçons signalés. Barre foncée = notre choix.",
+  `<div class="row c4"><div class="card" id="b1"></div><div class="card" id="b2"></div><div class="card" id="b3"></div><div class="card" id="b4"></div></div>
+   <div class="row c2"><div class="card"><h3>On retire une partie des données : combien des 10 premiers restent ?</h3><div id="hb"></div></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="sowhat"><b>Fausses alarmes : ${mirrorMax}</b>On applique la règle à l'envers, aux tronçons anormalement <i>calmes</i>. Une voie ne rend pas un moteur plus calme : tout ce qui sortirait serait une fausse alarme. Résultat : ${mirrorMax}, pour tout seuil z de ${f(TH.z_star[0].value)} à ${f(TH.z_star[TH.z_star.length - 1].value)}.</div>
+   <div class="card"><h3>Deux trains, deux dates</h3><p>${ZONES[0].name} sort première avec chacun des deux trains. Sur les ${f(d12.n_common)} tronçons vus par les deux, ${f(d12.top20_common)} sont dans les deux top 20.</p></div>
+   <div class="card"><h3>Point faible : le sens de marche</h3><p>Avec les seuls passages vers l'est, ${RB.direction.eastbound.top_common} des 10 premiers restent : il manque des passages vers l'est.</p></div></div></div>`,
+  () => { bars(document.getElementById("b1"), TH.z_star, CFG.z_star, "Seuil du score z", v => f(v, 1));
+          bars(document.getElementById("b2"), TH.m_star, CFG.m_star, "Moteurs d'accord exigés", v => v);
+          bars(document.getElementById("b3"), TH.tau, 2, "Excès exigé par moteur (×)", v => f(v, 2));
+          bars(document.getElementById("b4"), TH.n_min, CFG.n_min, "Mesures minimum par tronçon", v => v);
+          hbars(document.getElementById("hb"), [
+            {label: "Autre filtre (0,5, 1 ou 2 Hz)", v: sm.filter.top_common_min},
+            {label: `Sans l'un des moteurs (${sm.drop_unit.n_variants} essais)`, v: sm.drop_unit.top_common_min},
+            {label: `Sans l'un des passages (${sm.drop_pass.n_variants} essais)`, v: sm.drop_pass.top_common_min},
+            {label: "Autre courbe de vitesse (loi puissance)", v: RB.model.power.top_common},
+            {label: "Passages vers l'ouest seulement", v: RB.direction.westbound.top_common},
+            {label: "Passages vers l'est seulement", v: RB.direction.eastbound.top_common}]); });
+
+// 9 ─ maintenance, ordered by D_rel
+const DH = R.drel_heat || {units: [], drel_idx: [], pk_m: []};
+const dT = v => Math.log2(1 + Math.min(v, 8)) / Math.log2(9);
+// one hue, opacity = intensity: fades into the background in light and dark mode alike
+const dCol = v => v <= 0 ? `fill="${css("--grid")}"` : `fill="${css("--blue")}" fill-opacity="${(.12 + .88 * dT(v)).toFixed(2)}"`;
+function drelMap(el) {
+  const rows = [{label: "Tronçon (tous)", v: DH.segment_id.map(id => { const p = SEG.find(q => q.id === id); return p && p.n_obs >= CFG.n_min ? p.drel_idx : null; })},
+    ...DH.units.map((u, i) => ({label: unitShort(u), v: DH.drel_idx[i]}))];
+  const W = 1180, rh = 20, gap = 8, m = {l: 96, r: 16, t: 26, b: 40}, H = m.t + rows.length * rh + gap + m.b;
+  const x0 = SEG[0].pk_m, x1 = SEG[SEG.length - 1].pk_m + 20, x = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const ry = i => m.t + i * rh + (i ? gap : 0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Intensité D_rel par moteur le long de la ligne">`;
+  rows.forEach((r, i) => { s += `<text x="${m.l - 8}" y="${ry(i) + 14}" text-anchor="end" style="fill:${css("--ink")};font-size:11.5px;${i ? "" : "font-weight:600"}">${esc(r.label)}</text>`;
+    s += `<rect x="${m.l}" y="${ry(i)}" width="${W - m.l - m.r}" height="${rh - 2}" fill="none" stroke="${css("--grid")}"/>`;
+    // two passes: the background first, then every cell at D_rel >= 0.5 widened to 4 px so it shows
+    for (const hot of [false, true]) r.v.forEach((v, j) => { if (v == null || (v >= .5) !== hot) return; const p = DH.pk_m[j], w = x(p + 20) - x(p);
+      const ww = hot ? Math.max(w, 4) : w + .4, xx = x(p) + (w - ww) / 2;
+      s += `<rect x="${xx.toFixed(1)}" y="${ry(i)}" width="${ww.toFixed(1)}" height="${rh - 2}" ${dCol(v)}/>`; }); });
+  [...ZONES].sort((a, b) => a.pk_from_m - b.pk_from_m).forEach((z, k, all) => { const a = x(z.pk_from_m), b = x(z.pk_to_m);
+    const near = k && a - x(all[k - 1].pk_to_m) < 24, tx = near ? b + 4 : a - 4;
+    s += `<path d="M${a} ${m.t - 4}v-5h${Math.max(b - a, 3)}v5" fill="none" stroke="${css("--crit")}" stroke-width="2"/><text class="lbl" x="${tx}" y="${m.t - 8}" text-anchor="${near ? "start" : "end"}" style="fill:${css("--crit")}">${z.name}</text>`; });
+  const yb = ry(rows.length - 1) + rh;
+  for (const st of STOPS) s += `<path d="M${x(st) - 4} ${yb + 24}h8l-4 -7z" fill="${css("--ink2")}"/>`;
+  s += axisX(x, yb, x0, x1) + `<text x="${W - m.r}" y="${H - 2}" text-anchor="end">position sur la ligne (PK, km) · ▲ arrêt · case vide = moteur pas passé</text>`;
+  el.innerHTML = s + "</svg>";
+  const svg = el.querySelector("svg");
+  svg.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, py = (ev.clientY - r.top) / r.height * H;
+    const i = rows.findIndex((_, k) => py >= ry(k) && py < ry(k) + rh), pv = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+    const j = DH.pk_m.findIndex(p => pv >= p && pv < p + 20);
+    if (i < 0 || j < 0 || px < m.l) return hideTip();
+    const v = rows[i].v[j], z = ZONES.find(q => DH.pk_m[j] >= q.pk_from_m && DH.pk_m[j] < q.pk_to_m);
+    showTip(ev, `<b>${pk(DH.pk_m[j])}</b>${z ? " · " + z.name : ""}<br>${esc(rows[i].label)}<br>${v == null ? "pas de mesure" : "D_rel : " + f(v, 2)}`); });
+  svg.addEventListener("mouseleave", hideTip);
+}
+const byDrel = [...ZONES].sort((a, b) => b.peak.drel_idx - a.peak.drel_idx);
+const legendD = [0, .5, 1, 2, 4, 8].map(v => `<span><i style="background:${v ? css("--blue") : css("--grid")};opacity:${v ? (.12 + .88 * dT(v)).toFixed(2) : 1};border-radius:2px"></i>${v === 8 ? "≥ 8" : f(v, v % 1 ? 1 : 0)}</span>`).join("");
+S("Recommandations de maintenance", `Inspecter ${ZONES.length} zones de voie, dans l'ordre de leur intensité D_rel, et contrôler un moteur.`, "",
+  `<div class="card"><h3>Intensité D_rel le long de la ligne : une ligne par moteur (bleu plus intense = plus de dose vibratoire anormale)</h3><div id="dh"></div><div class="legend">${legendD}</div></div>
+   <div class="row c21"><div class="card"><table><thead><tr><th>Priorité</th><th>Zone</th><th class="num">Intensité D_rel</th><th class="num">Amplitude E</th><th class="num">Passages avec choc</th><th class="num">Moteurs d'accord</th></tr></thead>
+     <tbody>${byDrel.map((z, i) => `<tr><td><b>${i + 1}</b></td><td><b>${z.name}</b> · ${span(z)}</td><td class="num"><b>${f(z.peak.drel_idx, 1)}</b></td><td class="num">×${f(z.peak.excess_med, 1)}</td><td class="num">${f(z.peak.R_shock * 100)} %</td><td class="num">${f(z.peak.A)} / ${f(z.peak.n_units)}</td></tr>`).join("")}</tbody></table>
+     <p class="small" style="margin-top:8px">Sur place : chercher un appareil de voie, un joint ou un raccord près de la station<span class="hyp">hypothèse</span>. D_rel compare des zones entre elles : ce n'est pas une durée de vie.</p></div>
+   <div style="display:flex;flex-direction:column;gap:12px">
+     ${bump ? `<div class="card"><h3>Matériel : moteur ${esc(unitShort(bump.u))}</h3><p>Vérifier sa fixation : ×${f(bump.bump_ratio, 1)} autour de ${f(bump.bump_speed_kmh + 1)} km/h, sur toute la ligne.</p></div>` : ""}
+     <div class="card"><h3>Mesure</h3><p>Plus de passages vers l'est, et des enregistrements sous 20 km/h.</p></div></div></div>`,
+  () => drelMap(document.getElementById("dh")));
+
+// 10 ─ limits and next step
+S("Limites et suite", "Ce que la statistique ne sait pas faire, et ce que le jumeau numérique doit apporter.", "",
+  `<div class="row c4"><div class="card"><h3>Voie jamais parcourue</h3><p>Il faut des passages répétés au même endroit. Sur une voie nouvelle, seul un modèle donne un niveau attendu.</p></div>
+   <div class="card"><h3>Abords des stations</h3><p>Sous ${CFG.speed_classes[0]} km/h, l'excès est ${f(sig(clsKeys[0]) / sig(clsKeys[clsKeys.length - 1]), 1)} fois plus dispersé : la vitesse seule ne suffit plus, le freinage compte.</p></div>
+   <div class="card"><h3>Deux voies confondues</h3><p>Le GPS ne sépare pas les deux sens de marche : un défaut d'un seul côté est dilué.</p></div>
+   <div class="card"><h3>Position et capteur</h3><p>Position à ±12 m entre boîtiers, d'où les zones. 200 mesures/s : le vrai pic d'un choc bref est sous-estimé.</p></div></div>
+   <div class="row c2"><div class="card tile"><div class="n">${f(RUN.wall_s, 0)} s · ${f(RUN.peak_rss_mb)} Mo</div><div class="l">coût de toute l'étude${energyWh == null ? "" : `, ≈ ${f(energyWh, 2)} Wh (estimation logicielle, pas une mesure)`} : le point de comparaison du jumeau</div></div>
+   <div class="sowhat"><b>Prochaine étape</b>Comparer ce classement à celui du jumeau numérique, tronçon par tronçon : mêmes zones ? zones que seul le modèle voit ?</div></div>`);
+
+document.getElementById("deck").innerHTML = slides.map((s, i) => `<section class="slide" id="s${i + 1}"><div class="kicker">${s.kicker}</div>${i ? `<h2>${s.title}</h2>` : `<h1>${s.title}</h1>`}${s.lead ? `<p class="lead">${s.lead}</p>` : ""}<div class="body">${s.body}</div><div class="foot"><span>Équipe Probably Wrong · confidentiel équipe · source : run ${esc(RUN.run_id)}</span><span>${i + 1} / ${slides.length}</span></div></section>`).join("");
+slides.forEach(s => s.after && s.after());
+const secs = [...document.querySelectorAll(".slide")];
+const current = () => secs.reduce((b, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(secs[b].getBoundingClientRect().top) ? i : b, 0);
+addEventListener("keydown", e => { if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); secs[Math.min(secs.length - 1, current() + 1)].scrollIntoView(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); secs[Math.max(0, current() - 1)].scrollIntoView(); }
+  if (e.key === "p" || e.key === "P") print(); });
+</script>
+</body>
+</html>

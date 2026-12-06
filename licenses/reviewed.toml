@@ -1,0 +1,27 @@
+# Human licence decisions for packages whose metadata does not prove an
+# OSI-approved licence (rule R7). Read by `pw licenses`.
+#
+# decision: accept             - verified OSI-compatible, no further action
+#           accept-provisional - usable now, but listed in the organizer
+#                                questions (context/organizer-questions.md)
+#           reject             - must be removed before submission
+# version: glob matched against the installed version ("*" = any).
+# Re-review when a package's declared licence changes.
+
+[[package]]
+name = "numpy"
+version = "2.*"
+declared = "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+decision = "accept-provisional"
+rationale = "numpy is BSD-3-Clause; CC0-1.0 covers two bundled public-domain files (splitmix64 seeding, highway random-inl.h). CC0 is not OSI-approved (SPDX 3.29.0). numpy is unavoidable for any Python ML stack; asked organizers to confirm."
+source = "numpy-2.5.5.dist-info/licenses: numpy/random/src/splitmix64/LICENSE.md, numpy/_core/src/highway/LICENSE"
+reviewed = "2026-11-27"
+
+[[package]]
+name = "typing_extensions"
+version = "4.*"
+declared = "PSF-2.0"
+decision = "accept-provisional"
+rationale = "Backport of the stdlib typing module under the PSF License Agreement, the same agreement CPython ships under (SPDX Python-2.0, OSI-approved); SPDX lists the standalone PSF-2.0 id as not OSI-approved. Only pulled in by the optional 'energy' extra (codecarbon -> pydantic). Asked organizers to confirm."
+source = "https://spdx.org/licenses/PSF-2.0.html ; uv tree --invert --package typing-extensions"
+reviewed = "2026-11-27"
